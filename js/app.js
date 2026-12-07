@@ -1047,7 +1047,7 @@
       res = await fetch('api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       body = await res.json().catch(() => ({}));
     } catch { throw new Error('네트워크 오류로 문의를 보내지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.'); }
-    if (!res.ok || !body.id) throw new Error(body.error || '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 CIJ@CIJKOREA.COM으로 연락해 주세요.');
+    if (!res.ok || !body.id) throw new Error((body.error ? body.error + (body.code ? ` (오류 코드: ${body.code})` : '') : null) || '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 CIJ@CIJKOREA.COM으로 연락해 주세요.');
     return body;
   }
   function showInquiryDone(id, d, notified) {

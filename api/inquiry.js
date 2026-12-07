@@ -85,6 +85,27 @@ export function buildEmails(d, id, from, to) {
   return { admin, customer };
 }
 
+class ResendError extends Error {
+  constructor(status, body) {
+    super(`Resend ${status}: ${body.message || body.name || 'unknown error'}`);
+    this.status = status;
+    this.code = classify(status, body);
+  }
+}
+// Resend 오류를 화면에 보여줘도 안전한 짧은 코드로 분류 (원문에는 계정 이메일이 들어 있을 수 있어 노출하지 않음)
+function classify(status, b) {
+  const m = `${b.name || ''} ${b.message || ''}`;
+  if (/domain is not verified|verify (a|your) domain on/i.test(m) && !/testing emails/i.test(m)) return 'domain_not_verified';
+  if (/only send testing emails/i.test(m)) return 'testing_recipient_only';
+  if (/invalid_from_address|invalid `?from`?/i.test(m)) return 'invalid_from';
+  if (/api key|api_key/i.test(m) || status === 401) return 'invalid_api_key';
+  if (status === 429) return 'rate_limited';
+  return 'resend_error';
+}
+const FALLBACK_FROM = 'DIRECT INKJET <onboarding@resend.dev>';
+const unquote = v => String(v ?? '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+const addrOf = from => (from.match(/<([^>]+)>/)?.[1] || from).trim();
+
 async function send(apiKey, email, fetchImpl) {
   const r = await fetchImpl(RESEND_URL, {
     method: 'POST',
@@ -92,19 +113,23 @@ async function send(apiKey, email, fetchImpl) {
     body: JSON.stringify(email)
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Resend ${r.status}: ${j.message || j.name || 'unknown error'}`);
+  if (!r.ok) throw new ResendError(r.status, j);
   return j;
 }
 
 export default async function handler(req, res, fetchImpl = globalThis.fetch) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Method Not Allowed' }); }
 
-  const apiKey = process.env.RESEND_API_KEY;
+  // 환경 변수에 실수로 들어간 공백·따옴표 제거
   const env = process.env;
-  const to = (env.COMPLAINT_TO || env.COMPLIAINT_TO || '').split(',').map(s => s.trim()).filter(Boolean);
-  const fromRaw = (env.COMPLAINT_FROM || '').trim() || 'onboarding@resend.dev';
-  const from = fromRaw.includes('<') ? fromRaw : `DIRECT INKJET <${fromRaw}>`; // 받은편지함에 "DIRECT INKJET"로 표시
-  if (!apiKey || !to.length) { console.error('RESEND_API_KEY / COMPLAINT_TO 환경 변수가 설정되지 않았습니다.'); return res.status(500).json({ error: '메일 설정이 완료되지 않았습니다. CIJ@CIJKOREA.COM으로 연락해 주세요.' }); }
+  const apiKey = unquote(env.RESEND_API_KEY);
+  const to = unquote(env.COMPLAINT_TO || env.COMPLIAINT_TO).split(',').map(unquote).filter(Boolean);
+  const fromRaw = unquote(env.COMPLAINT_FROM);
+  const from = !fromRaw ? FALLBACK_FROM : fromRaw.includes('<') ? fromRaw : `DIRECT INKJET <${fromRaw}>`; // 받은편지함에 "DIRECT INKJET"로 표시
+  if (!apiKey || !to.length) {
+    console.error('RESEND_API_KEY / COMPLAINT_TO 환경 변수가 설정되지 않았습니다.');
+    return res.status(500).json({ error: '메일 설정이 완료되지 않았습니다. CIJ@CIJKOREA.COM으로 연락해 주세요.', code: 'missing_env' });
+  }
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
@@ -116,19 +141,33 @@ export default async function handler(req, res, fetchImpl = globalThis.fetch) {
   const { data, error } = validate(body);
   if (error) return res.status(400).json({ error });
 
-  const { admin, customer } = buildEmails(data, id, from, to);
+  // 1) 담당자 알림 메일. 보내는 주소의 도메인이 Resend에서 인증되지 않았으면
+  //    Resend 기본 주소(onboarding@resend.dev)로 한 번 더 시도합니다.
+  let usedFrom = from;
   try {
-    await send(apiKey, admin, fetchImpl);
+    await send(apiKey, buildEmails(data, id, usedFrom, to).admin, fetchImpl);
   } catch (e) {
     console.error('담당자 메일 발송 실패:', e.message);
-    return res.status(502).json({ error: '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' });
+    let final = e;
+    if (['domain_not_verified', 'invalid_from'].includes(e.code) && usedFrom !== FALLBACK_FROM) {
+      usedFrom = FALLBACK_FROM;
+      try { await send(apiKey, buildEmails(data, id, usedFrom, to).admin, fetchImpl); final = null; console.warn(`COMPLAINT_FROM(${addrOf(from)})을 쓸 수 없어 ${addrOf(FALLBACK_FROM)}로 보냈습니다. Resend에서 도메인을 인증하세요.`); }
+      catch (e2) { console.error('기본 주소로 재시도 실패:', e2.message); final = e2; }
+    }
+    if (final) return res.status(502).json({ error: '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 CIJ@CIJKOREA.COM으로 연락해 주세요.', code: final.code || 'resend_error' });
   }
 
-  // 담당자 메일은 이미 발송됨 → 고객 안내 메일이 실패해도 접수는 성공으로 처리
-  let notified = false;
+  // 2) 고객 안내 메일. 담당자 메일은 이미 발송됨 → 실패해도 접수는 성공으로 처리
+  //    인증되지 않은 기본 주소로는 다른 사람에게 보낼 수 없으므로 시도하지 않습니다.
+  let notified = false, notifyCode;
   if (data.notify) {
-    try { await send(apiKey, customer, fetchImpl); notified = true; }
-    catch (e) { console.error('고객 안내 메일 발송 실패:', e.message); }
+    if (usedFrom === FALLBACK_FROM && from !== FALLBACK_FROM) notifyCode = 'domain_not_verified';
+    else {
+      const { customer } = buildEmails(data, id, usedFrom, to);
+      if (fromRaw) customer.reply_to = addrOf(from); // 고객이 답장하면 COMPLAINT_FROM 주소로
+      try { await send(apiKey, customer, fetchImpl); notified = true; }
+      catch (e) { console.error('고객 안내 메일 발송 실패:', e.message); notifyCode = e.code; }
+    }
   }
-  return res.status(200).json({ id, notified });
+  return res.status(200).json({ id, notified, ...(notifyCode ? { notifyCode } : {}), ...(usedFrom !== from ? { fromFallback: true } : {}) });
 }

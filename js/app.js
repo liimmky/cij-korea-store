@@ -1,5 +1,5 @@
 /* =========================================================
-   CIJ KOREA STORE — 프론트엔드 데모 애플리케이션
+   DIRECT INKJET — 프론트엔드 데모 애플리케이션
    - 데이터는 브라우저 localStorage 에 저장됩니다 (서버 없이 테스트 가능)
    - 실제 운영 시: 회원/주문/결제 로직을 서버 API + PG 연동으로 교체
    ========================================================= */
@@ -18,30 +18,12 @@
   function seed(force = false) {
     if (!force && LS.get(K.ver) === window.SEED_VERSION) return;
     const products = JSON.parse(JSON.stringify(window.SEED_PRODUCTS));
-    const users = [
-      { id: 'u-admin', email: 'admin@example.com', pw: hash('admin1234'), company: 'CIJ KOREA', name: '관리자', phone: '02-000-0000', bizNo: '', role: 'admin', address: '', joined: '2026-01-02' },
-      { id: 'u-demo', email: 'demo@example.com', pw: hash('demo1234'), company: '한빛식품(주)', name: '김구매', phone: '010-1234-5678', bizNo: '123-45-67890', role: 'customer', address: '경기도 안산시 단원구 산업로 100 (예시)', joined: '2026-03-15' },
-      { id: 'u-demo2', email: 'buyer@example.com', pw: hash('buyer1234'), company: '대성패키징', name: '이자재', phone: '010-9876-5432', bizNo: '234-56-78901', role: 'customer', address: '충청북도 청주시 흥덕구 공단로 55 (예시)', joined: '2026-06-01' }
-    ];
-    const mk = (id, userId, date, items, pay, status, ship) => {
-      const lines = items.map(([pid, qty]) => { const p = products.find(x => x.id === pid); return { pid, name: p.name, partNo: p.partNo, price: p.price, qty }; });
-      return { id, userId, date, items: lines, sums: calc(lines), pay, receipt: 'tax', status, shipping: ship, memo: '' };
-    };
-    const ship1 = { receiver: '김구매', phone: '010-1234-5678', zip: '15000', addr1: '경기도 안산시 단원구 산업로 100 (예시)', addr2: '2공장 자재창고' };
-    const ship2 = { receiver: '이자재', phone: '010-9876-5432', zip: '28000', addr1: '충청북도 청주시 흥덕구 공단로 55 (예시)', addr2: '' };
-    const orders = [
-      mk('CK20261028-1043', 'u-demo', '2026-10-28T10:12:00', [['p101', 12], ['p201', 12], ['p301', 4]], 'invoice', '배송완료', ship1),
-      mk('CK20261115-2210', 'u-demo2', '2026-11-15T14:40:00', [['p401', 40], ['p303', 5]], 'card', '배송완료', ship2),
-      mk('CK20261126-3307', 'u-demo', '2026-11-26T09:05:00', [['p701', 2], ['p304', 6]], 'card', '배송중', ship1),
-      mk('CK20261204-4581', 'u-demo2', '2026-12-04T16:22:00', [['p501', 6], ['p502', 2]], 'bank', '입금대기', ship2),
-      mk('CK20261206-5102', 'u-demo', '2026-12-06T11:30:00', [['p104', 3], ['p201', 6]], 'card', '결제완료', ship1)
-    ];
-    const quotes = [
-      { id: 'Q20261202-001', userId: 'u-demo', date: '2026-12-02T13:00:00', company: '한빛식품(주)', name: '김구매', email: 'demo@example.com', phone: '010-1234-5678', due: '2026-12-20', region: '경기 안산', memo: '2027년 상반기 연간 단가 계약 검토 요청드립니다.', items: [{ pid: 'p101', qty: 120 }, { pid: 'p201', qty: 120 }], status: '견적발송', amount: 15580000, reply: '연간 계약 단가로 견적서를 이메일 발송했습니다. 확인 부탁드립니다.' },
-      { id: 'Q20261205-002', userId: null, date: '2026-12-05T09:40:00', company: '세진제약', name: '박품질', email: 'qc@example.com', phone: '031-000-0000', due: '', region: '경기 화성', memo: 'TIJ 카트리지 월 200개 정기 공급 가능 여부 문의', items: [{ pid: 'p401', qty: 200 }], status: '접수', amount: 0, reply: '' }
-    ];
-    LS.set(K.products, products); LS.set(K.users, users); LS.set(K.orders, orders); LS.set(K.quotes, quotes);
-    LS.set(K.cart, []); LS.set(K.ver, window.SEED_VERSION);
+    LS.set(K.products, products);
+    if (!LS.get(K.users)) LS.set(K.users, []);
+    if (!LS.get(K.orders)) LS.set(K.orders, []);
+    if (!LS.get(K.quotes)) LS.set(K.quotes, []);
+    LS.set(K.cart, []);
+    LS.set(K.ver, window.SEED_VERSION);
     if (force) localStorage.removeItem(K.session);
   }
 
@@ -74,9 +56,9 @@
   const ymd = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 
   /* ---------------- Pricing ---------------- */
-  const TIERS = [{ min: 30, rate: 0.10 }, { min: 10, rate: 0.05 }];
+  const TIERS = [];
   const tierRate = q => (TIERS.find(t => q >= t.min) || { rate: 0 }).rate;
-  const FREE_SHIP = 300000, SHIP_FEE = 4000;
+  const FREE_SHIP = 500000, SHIP_FEE = 0;
   function calc(lines) {
     let subtotal = 0, discount = 0;
     lines.forEach(l => { const s = l.price * l.qty; subtotal += s; discount += Math.round(s * tierRate(l.qty)); });
@@ -221,7 +203,7 @@
     afterRender();
     if (R.path !== lastPath) { window.scrollTo(0, 0); lastPath = R.path; }
     $('#drawer').classList.remove('open');
-    document.title = (pageTitle ? pageTitle + ' | ' : '') + 'CIJ KOREA STORE';
+    document.title = (pageTitle ? pageTitle + ' | ' : '') + 'DIRECT INKJET';
   }
   let pageTitle = '';
   function route(r) {
@@ -253,8 +235,8 @@
     const t = R.q.tech, isList = R.parts[0] === 'products';
     $('#header').innerHTML = `
       ${isAdmin() ? `<div class="admin-bar"><div class="container"><span>관리자 모드로 접속 중입니다.</span><a class="btn sm accent" href="#/admin">관리자 페이지</a></div></div>` : ''}
-      <div class="topbar"><div class="container">
-        <span class="hide-m">산업용 잉크젯 소모품 B2B 전문몰 · 평일 15시 이전 결제 시 당일 출고</span>
+      <div style="background:#fff3cd;color:#664d03;padding:8px;text-align:center;font-size:13px">개편 검토용 · 임시 가격(VAT 별도) · 실제 주문/결제 불가 · 문의 CIJ@CIJKOREA.COM</div><div class="topbar"><div class="container">
+        <span class="hide-m">산업용 잉크젯 소모품 B2B 전문몰 · 선입금 확인 후 매주 화요일 출고</span>
         <div class="links">
           ${u ? `<span>${esc(u.company)} <b style="color:#fff">${esc(u.name)}</b>님</span><a href="#/mypage">마이페이지</a><a href="#" data-act="logout">로그아웃</a>`
               : `<a href="#/login">로그인</a><a href="#/signup">회원가입</a>`}
@@ -264,12 +246,12 @@
       <header class="site-header">
         <div class="container header-main">
           <button class="icon-btn menu-toggle" data-act="drawer" aria-label="메뉴">${ic('menu', 24)}</button>
-          <a class="logo" href="#/"><span class="logo-mark">${logoMark}</span><span class="logo-text"><strong>CIJ KOREA STORE</strong><span>INDUSTRIAL INKJET SUPPLY</span></span></a>
+          <a class="logo" href="#/"><span class="logo-mark">${logoMark}</span><span class="logo-text"><strong>DIRECT INKJET</strong><span>무라벨 직인쇄 · INDUSTRIAL INKJET</span></span></a>
           <form class="search" data-submit="search" role="search">
             <select name="field" aria-label="검색 범위">
               <option value="">통합검색</option><option value="part" ${R.q.field === 'part' ? 'selected' : ''}>품번</option><option value="model" ${R.q.field === 'model' ? 'selected' : ''}>장비모델</option>
             </select>
-            <input name="q" value="${esc(isList ? R.q.q || '' : '')}" placeholder="제품명, 품번(CK-I101), 장비 모델(1580, Ax350i) 검색" aria-label="검색어">
+            <input name="q" value="${esc(isList ? R.q.q || '' : '')}" placeholder="제품명, 품번, 장비 모델 검색" aria-label="검색어">
             <button aria-label="검색">${ic('search', 20)}</button>
           </form>
           <div class="header-actions">
@@ -289,7 +271,7 @@
         </div></nav>
       </header>`;
     $('#drawer').innerHTML = `<div class="dim" data-act="drawer-close"></div><div class="panel">
-      <div class="panel-head"><strong style="font-size:17px">CIJ KOREA STORE</strong><div class="small" style="color:#b7c4d8;margin-top:4px">${u ? `${esc(u.company)} ${esc(u.name)}님` : '로그인 후 B2B 혜택을 이용하세요'}</div></div>
+      <div class="panel-head"><strong style="font-size:17px">DIRECT INKJET</strong><div class="small" style="color:#b7c4d8;margin-top:4px">${u ? `${esc(u.company)} ${esc(u.name)}님` : '로그인 후 B2B 혜택을 이용하세요'}</div></div>
       <div class="grp">기술방식별</div>
       <a href="#/products">전체상품</a>${window.TECHS.map(x => `<a href="#/products?tech=${x.id}">${x.name} <span class="muted small">${x.full}</span></a>`).join('')}
       <div class="grp">바로가기</div>
@@ -306,15 +288,15 @@
   function renderFooter() {
     $('#footer').innerHTML = `<div class="site-footer"><div class="container">
       <div class="footer-grid">
-        <div><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="logo-mark" style="width:34px;height:34px">${logoMark}</span><strong style="color:#fff;font-size:17px">CIJ KOREA STORE</strong></div>
+        <div><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="logo-mark" style="width:34px;height:34px">${logoMark}</span><strong style="color:#fff;font-size:17px">DIRECT INKJET</strong></div>
           <p style="margin:0;max-width:320px">산업용 잉크젯 프린터 잉크, 카트리지, 세척액, 유지보수 부품을 공급하는 CIJ KOREA의 B2B 전문 쇼핑몰입니다.</p></div>
         <div><h5>쇼핑 안내</h5>${window.TECHS.map(t => `<a href="#/products?tech=${t.id}">${t.name} 소모품</a>`).join('')}<a href="#/equipment">장비 모델로 찾기</a></div>
         <div><h5>고객 서비스</h5><a href="#/quote">견적 요청</a><a href="#/mypage">주문·배송 조회</a><a href="#" data-act="inquiry">1:1 문의하기</a><a href="#" data-act="cs">기술 지원 안내</a><a href="#/signup">사업자 회원가입</a></div>
-        <div><h5>고객센터</h5><div class="cs">0000-0000</div><div>평일 09:00 – 18:00 (점심 12:00 – 13:00)</div><div>토·일·공휴일 휴무</div></div>
+        <div><h5>고객센터</h5><div class="cs">031-378-3045</div><div>평일 09:00 – 18:00 (점심 12:00 – 13:00)</div><div>토·일·공휴일 휴무</div></div>
       </div>
       <div class="footer-bottom">
-        상호: ㈜씨.아이.제이코리아 (CIJ KOREA) &nbsp;|&nbsp; 대표: (입력 필요) &nbsp;|&nbsp; 사업자등록번호: 000-00-00000 &nbsp;|&nbsp; 통신판매업신고: 제0000-지역-0000호<br>
-        주소: (회사 주소 입력 필요) &nbsp;|&nbsp; 이메일: (입력 필요)<br>
+        상호: ㈜씨.아이.제이코리아 (CIJ KOREA) &nbsp;|&nbsp; 대표: 임진홍 &nbsp;|&nbsp; 사업자등록번호: 확인 예정 &nbsp;|&nbsp; 통신판매업 정보: 확인 예정<br>
+        주소: 경기도 오산시 서랑로 36 &nbsp;|&nbsp; 이메일: CIJ@CIJKOREA.COM<br>
         <span style="color:#6c7d97">© 2026 CIJ KOREA. All rights reserved. · 표시된 제조사명·모델명은 호환 장비 안내 목적으로만 사용됩니다.</span>
       </div>
     </div></div>`;
@@ -357,7 +339,7 @@
         <option value="">제조사 선택</option>${window.MANUFACTURERS.map(m => `<option value="${m.id}" ${q.mfr === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
       <div class="field"><label for="f-model">장비 모델</label><select class="input" id="f-model" name="model" ${models.length ? '' : 'disabled'}>
         <option value="">${models.length ? '전체 모델' : '제조사를 먼저 선택'}</option>${models.map(m => `<option value="${m.id}" ${q.model === m.id ? 'selected' : ''}>${esc(m.name)} (${m.tech})</option>`).join('')}</select></div>
-      <div class="field"><label for="f-q">품번 · 키워드 (선택)</label><input class="input" id="f-q" name="q" placeholder="예: CK-I101, 메이크업, 필터"></div>
+      <div class="field"><label for="f-q">품번 · 키워드 (선택)</label><input class="input" id="f-q" name="q" placeholder="예: 카트리지, 메이크업, 필터"></div>
       <button class="btn lg accent">${ic('search', 18)} 소모품 찾기</button>
     </form>`;
   }
@@ -367,8 +349,8 @@
     const byId = id => ps.find(p => p.id === id) || ps[0];
     const art = ids => ids.map(byId).filter(Boolean).map((p, i) => `<div class="art-item" style="width:${i === 1 ? 170 : 130}px">${productSvg(p)}</div>`).join('');
     const slides = [
-      { eyebrow: 'INDUSTRIAL INKJET CONSUMABLES', h: '산업용 잉크젯 소모품,<br>장비 모델로 바로 찾으세요', p: 'Videojet · Domino · Markem-Imaje · Linx · Hitachi 등 주요 장비 호환 잉크, 솔벤트, 유지보수 부품을 한 곳에서 구매하세요.', btns: `<a class="btn lg accent" href="#/equipment">장비 모델로 찾기</a><a class="btn lg outline" href="#/products">전체 상품 보기</a>`, art: art(['p201', 'p101', 'p401']) },
-      { eyebrow: 'B2B VOLUME PRICING', h: '10개 이상 5%, 30개 이상 10%<br>수량 할인 자동 적용', p: '사업자 회원 전용 세금계산서 발행, 공급가 30만원 이상 무료배송. 정기 소모품을 더 합리적으로 구매하세요.', btns: `<a class="btn lg accent" href="#/products?sort=featured">추천 상품 보기</a><a class="btn lg outline" href="#/signup">사업자 회원가입</a>`, art: art(['p701', 'p704', 'p304']) },
+      { eyebrow: 'INDUSTRIAL INKJET CONSUMABLES', h: '산업용 잉크젯 소모품,<br>장비 모델로 바로 찾으세요', p: 'DIRECT-JET · REA JET · ROTTWEIL · UBS · REINER — 무라벨 직인쇄 전문 소모품 및 교체 부품.', btns: `<a class="btn lg accent" href="#/equipment">장비 모델로 찾기</a><a class="btn lg outline" href="#/products">전체 상품 보기</a>`, art: art(['p201', 'p101', 'p401']) },
+      { eyebrow: 'B2B VOLUME PRICING', h: '선입금 확인 후<br>매주 화요일 정기 출고', p: '공급가 50만원 이상 무료배송, 미만 착불. 모든 상품 가격은 VAT 별도이며 검토용 임시 가격입니다.', btns: `<a class="btn lg accent" href="#/products?sort=featured">추천 상품 보기</a><a class="btn lg outline" href="#/signup">사업자 회원가입</a>`, art: art(['p701', 'p704', 'p304']) },
       { eyebrow: 'QUOTATION REQUEST', h: '정기 구매·대량 발주는<br>견적 요청으로 더 빠르게', p: '품목과 수량을 남겨주시면 담당자가 영업일 기준 1일 이내 맞춤 견적을 회신해 드립니다.', btns: `<a class="btn lg accent" href="#/quote">견적 요청하기</a><a class="btn lg outline" href="#" data-act="inquiry">1:1 문의하기</a>`, art: art(['p405', 'p601', 'p302']) }
     ];
     const cats = [['ink', 'drop'], ['makeup', 'flask'], ['cartridge', 'cartridge'], ['cleaning', 'spray'], ['parts', 'gear'], ['etc', 'box']];
@@ -390,7 +372,7 @@
       </div></section>
 
       <section class="section soft"><div class="container">
-        <div class="section-head"><div><h2>추천 상품</h2><p>현장에서 가장 많이 찾는 소모품입니다.</p></div><a class="more-link" href="#/products?sort=featured">더보기 →</a></div>
+        <div class="section-head"><div><h2>추천 상품</h2><p>검토용 상품군 및 임시 가격 (VAT 별도). 실제 공급 여부는 문의해 주세요.</p></div><a class="more-link" href="#/products?sort=featured">더보기 →</a></div>
         <div class="product-grid">${featured.map(card).join('')}</div>
       </div></section>
 
@@ -400,9 +382,9 @@
       </div></section>
 
       <section class="section soft" style="padding-top:40px;padding-bottom:40px"><div class="container"><div class="benefits">
-        <div class="benefit"><span class="ic">${ic('percent')}</span><div><strong>수량 할인 자동 적용</strong><span>10개 이상 5% · 30개 이상 10%</span></div></div>
-        <div class="benefit"><span class="ic">${ic('receipt')}</span><div><strong>세금계산서 발행</strong><span>사업자 회원 전자세금계산서 자동 발행</span></div></div>
-        <div class="benefit"><span class="ic">${ic('truck')}</span><div><strong>당일 출고</strong><span>평일 15시 이전 결제 · 30만원 이상 무료배송</span></div></div>
+        <div class="benefit"><span class="ic">${ic('percent')}</span><div><strong>대량 구매 견적</strong><span>수량별 별도 견적</span></div></div>
+        <div class="benefit"><span class="ic">${ic('receipt')}</span><div><strong>세금계산서 발행</strong><span>전자세금계산서 발행 요청</span></div></div>
+        <div class="benefit"><span class="ic">${ic('truck')}</span><div><strong>화요일 정기 출고</strong><span>선입금 확인 · 50만원 이상 무료배송</span></div></div>
         <div class="benefit"><span class="ic">${ic('headset')}</span><div><strong>기술 지원</strong><span>장비별 소모품 선택·교체 상담</span></div></div>
       </div></div></section>`;
   }
@@ -517,7 +499,7 @@
           </div>
           <dl class="info-list">
             <dt>호환 장비</dt><dd>${compatRows.length ? compatRows.map(m => `<a href="#/products?mfr=${m.mfr}&model=${m.id}" style="color:var(--accent)">${esc(m.mfrName)} ${esc(m.name)}</a>`).join(', ') : '범용'}</dd>
-            <dt>배송</dt><dd>평일 15시 이전 결제 시 당일 출고 · 공급가 30만원 이상 무료 (미만 ${won(SHIP_FEE)})</dd>
+            <dt>배송</dt><dd>선입금 확인 후 매주 화요일 출고 · 공급가 50만원 이상 무료 / 미만 착불</dd>
             <dt>증빙</dt><dd>전자세금계산서 / 현금영수증 발행</dd>
           </dl>
           <div class="buy-row">
@@ -543,7 +525,7 @@
       <div class="tab-panel hidden" id="t-compat">${compatRows.length ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>제조사</th><th>모델</th><th>기술방식</th><th></th></tr></thead><tbody>
         ${compatRows.map(m => `<tr><td>${esc(m.mfrName)}</td><td><b>${esc(m.name)}</b></td><td><span class="badge tech-${m.tech}">${m.tech}</span></td><td style="text-align:right"><a class="btn sm outline" href="#/products?mfr=${m.mfr}&model=${m.id}">이 모델 소모품 전체</a></td></tr>`).join('')}
         </tbody></table></div>` : '<p class="muted">범용 제품입니다.</p>'}<p class="small muted" style="margin-top:12px">※ 장비 사양·잉크 계열에 따라 호환 여부가 달라질 수 있습니다. 확실하지 않은 경우 견적 요청 시 장비 시리얼과 사용 중인 잉크 품번을 함께 남겨주세요.</p></div>
-      <div class="tab-panel hidden" id="t-ship"><table class="spec-table"><tr><th>배송 방법</th><td>택배 (위험물 포함 품목은 화물 배송될 수 있음)</td></tr><tr><th>배송비</th><td>공급가 30만원 이상 무료 / 미만 ${won(SHIP_FEE)}</td></tr><tr><th>출고</th><td>평일 15시 이전 결제 확인 건 당일 출고</td></tr><tr><th>교환·반품</th><td>수령 후 7일 이내, 미개봉 제품에 한함. 잉크·솔벤트 등 화학 제품은 개봉 후 반품 불가</td></tr></table></div>
+      <div class="tab-panel hidden" id="t-ship"><table class="spec-table"><tr><th>배송 방법</th><td>택배 (위험물 포함 품목은 화물 배송될 수 있음)</td></tr><tr><th>배송비</th><td>공급가 50만원 이상 무료 / 미만 착불</td></tr><tr><th>출고</th><td>선입금 확인 후 매주 화요일 출고</td></tr><tr><th>교환·반품</th><td>수령 후 7일 이내, 미개봉 제품에 한함. 잉크·솔벤트 등 화학 제품은 개봉 후 반품 불가</td></tr></table></div>
       ${related.length ? `<section style="padding:10px 0 60px"><div class="section-head"><div><h2 style="font-size:21px">같은 장비에 사용하는 소모품</h2></div></div><div class="product-grid">${related.map(card).join('')}</div></section>` : ''}
     </div>`;
   }
@@ -572,7 +554,7 @@
     return `<div class="card summary"><div class="card-head"><h3>결제 예정 금액</h3></div><div class="card-body">
       <div class="sum-row"><span>상품 공급가</span><span>${won(s.subtotal)}</span></div>
       <div class="sum-row"><span>수량 할인</span><span class="disc">− ${won(s.discount)}</span></div>
-      <div class="sum-row"><span>배송비</span><span>${s.shipping ? won(s.shipping) : '무료'}</span></div>
+      <div class="sum-row"><span>배송비</span><span>${s.net > 0 && s.net < FREE_SHIP ? '착불 (수령 시 부담)' : '무료'}</span></div>
       <div class="sum-row"><span>부가세 (10%)</span><span>${won(s.vat)}</span></div>
       <div class="sum-row total"><span>총 결제금액</span><strong>${won(s.total)}</strong></div>
       ${s.net > 0 && s.net < FREE_SHIP ? `<p class="small muted" style="margin:8px 0 0">${won(FREE_SHIP - s.net)} 더 구매 시 무료배송</p>` : ''}
@@ -607,9 +589,8 @@
     return cartLines();
   }
   function viewCheckout(q) {
-    if (requireLogin()) return null;
     pageTitle = '주문서 작성';
-    const u = me(); const lines = checkoutLines(q);
+    const u = me() || {company:'',name:'',email:'',bizNo:'',phone:'',address:''}; const lines = checkoutLines(q);
     if (!lines.length) return `<div class="container section"><div class="empty"><strong>주문할 상품이 없습니다.</strong><a class="btn outline" href="#/products">상품 보러가기</a></div></div>`;
     const s = calc(lines);
     return `<div class="page-head"><div class="container"><h1>주문서 작성</h1><div class="steps"><span>01 장바구니</span>›<span class="on">02 주문서 작성</span>›<span>03 주문 완료</span></div></div></div>
@@ -619,10 +600,10 @@
             ${lines.map(l => `<div class="oc-item"><div class="cart-thumb">${productSvg(l.p)}</div><div><div class="small muted mono">${esc(l.partNo)}</div><b>${esc(l.name)}</b><div class="small muted">${won(l.price)} × ${l.qty}${tierRate(l.qty) ? ` · ${tierRate(l.qty) * 100}% 할인` : ''}</div></div><b>${won(l.price * l.qty * (1 - tierRate(l.qty)))}</b></div>`).join('')}
           </div></div>
           <div class="card"><div class="card-head"><h3>주문자 정보</h3></div><div class="card-body">
-            <div class="grid-2"><div class="field"><label>회사명</label><input class="input" value="${esc(u.company)}" disabled></div><div class="field"><label>담당자</label><input class="input" value="${esc(u.name)}" disabled></div>
-            <div class="field"><label>이메일</label><input class="input" value="${esc(u.email)}" disabled></div><div class="field"><label>사업자등록번호</label><input class="input" value="${esc(u.bizNo || '-')}" disabled></div></div>
+            <div class="grid-2"><div class="field"><label>회사명</label><input class="input" name="company" value="${esc(u.company)}"></div><div class="field"><label>담당자</label><input class="input" name="buyer" value="${esc(u.name)}"></div>
+            <div class="field"><label>이메일</label><input class="input" name="email" value="${esc(u.email)}"></div><div class="field"><label>사업자등록번호</label><input class="input" name="bizNo" value="${esc(u.bizNo || '')}"></div></div>
           </div></div>
-          <div class="card"><div class="card-head"><h3>배송지 정보</h3><label class="check small"><input type="checkbox" data-change="same-addr" checked> 회원 정보와 동일</label></div><div class="card-body">
+          <div class="card"><div class="card-head"><h3>배송지 정보</h3>${me() ? '<label class="check small"><input type="checkbox" data-change="same-addr" checked> 회원 정보와 동일</label>' : '<span class="small muted">비회원 주문서 (검토용)</span>'}</div><div class="card-body">
             <div class="grid-2"><div class="field"><label>받는 분<span class="req">*</span></label><input class="input" name="receiver" value="${esc(u.name)}" required></div>
             <div class="field"><label>연락처<span class="req">*</span></label><input class="input" name="phone" value="${esc(u.phone)}" required inputmode="tel"></div></div>
             <div class="field"><label>주소<span class="req">*</span></label><input class="input" name="addr1" value="${esc(u.address || '')}" placeholder="도로명 주소" required></div>
@@ -631,9 +612,9 @@
           </div></div>
           <div class="card"><div class="card-head"><h3>결제 수단</h3></div><div class="card-body">
             <div class="pay-opts">
-              <label class="pay-opt"><input type="radio" name="pay" value="card" checked><div><strong>신용카드 / 법인카드</strong><span>결제 승인 즉시 출고 준비 (데모: 실제 결제는 이루어지지 않습니다)</span></div></label>
-              <label class="pay-opt"><input type="radio" name="pay" value="bank"><div><strong>무통장입금 (계좌이체)</strong><span>주문 후 3영업일 이내 입금 확인 시 출고</span></div></label>
-              <label class="pay-opt"><input type="radio" name="pay" value="invoice"><div><strong>세금계산서 후불 결제</strong><span>승인된 거래처 전용 · 월말 마감 후 결제</span></div></label>
+              <label class="pay-opt"><input type="radio" name="pay" value="card" checked><div><strong>신용카드 / 법인카드</strong><span>결제 연동 예정 · 현재 실제 결제 불가</span></div></label>
+              <label class="pay-opt"><input type="radio" name="pay" value="bank"><div><strong>무통장입금 (계좌이체)</strong><span>선입금 확인 후 매주 화요일 출고</span></div></label>
+              
             </div>
             <div class="field" style="margin:16px 0 0"><label>증빙 서류</label><select class="input" name="receipt"><option value="tax">전자세금계산서 (사업자)</option><option value="cash">현금영수증</option><option value="none">발행 안 함</option></select></div>
           </div></div>
@@ -709,7 +690,7 @@
     pageTitle = '로그인';
     if (me()) { location.replace('#' + (q.return || '/')); return null; }
     return `<div class="auth-wrap"><div class="auth-card">
-      <h1>로그인</h1><p class="muted" style="margin:0 0 20px">CIJ KOREA STORE 사업자 회원 로그인</p>
+      <h1>로그인</h1><p class="muted" style="margin:0 0 20px">DIRECT INKJET 사업자 회원 로그인</p>
       <form data-submit="login" data-return="${esc(q.return || '')}" novalidate>
         <div class="field"><label for="l-email">이메일</label><input class="input" id="l-email" name="email" type="email" autocomplete="username" required></div>
         <div class="field"><label for="l-pw">비밀번호</label><input class="input" id="l-pw" name="pw" type="password" autocomplete="current-password" required></div>
@@ -797,7 +778,7 @@
       body = `<div class="section-head" style="margin-bottom:16px"><div><h2 style="font-size:21px">회원 정보</h2></div></div>
         <form class="card" data-submit="profile"><div class="card-body">
           <div class="grid-2">
-            <div class="field"><label>이메일</label><input class="input" value="${esc(u.email)}" disabled></div>
+            <div class="field"><label>이메일</label><input class="input" name="email" value="${esc(u.email)}"></div>
             <div class="field"><label>사업자등록번호</label><input class="input" name="bizNo" value="${esc(u.bizNo)}"></div>
             <div class="field"><label>회사명</label><input class="input" name="company" value="${esc(u.company)}" required></div>
             <div class="field"><label>담당자명</label><input class="input" name="name" value="${esc(u.name)}" required></div>
@@ -1045,7 +1026,7 @@
           <div class="field"><label>이메일 (답변 받을 주소)<span class="req">*</span></label><input class="input" type="email" name="email" value="${esc(u?.email || '')}" autocomplete="email"></div>
           <div class="field"><label>연락처</label><input class="input" name="phone" value="${esc(u?.phone || '')}" inputmode="tel" placeholder="010-0000-0000"></div>
         </div>
-        <div class="field"><label>사용 장비 (선택)</label><input class="input" name="equipment" placeholder="예: Videojet 1580, Domino Ax350i"></div>
+        <div class="field"><label>사용 장비 (선택)</label><input class="input" name="equipment" placeholder="예: DIRECT-JET TP, REA JET UP"></div>
         <div class="field"><label>제목<span class="req">*</span></label><input class="input" name="subject" maxlength="80" value="${p ? esc(`[${p.partNo}] 상품 문의`) : ''}"></div>
         <div class="field"><label>문의 내용<span class="req">*</span> <span class="muted" id="inq-count" style="font-weight:400">0 / 2000</span></label><textarea class="input" name="message" maxlength="2000" style="min-height:130px" placeholder="문의하실 내용을 자세히 적어주세요. 장비 모델, 사용 중인 잉크 품번, 증상 등을 함께 적어주시면 더 빠르게 답변드릴 수 있습니다."></textarea></div>
         <div style="background:var(--bg-soft);border-radius:8px;padding:12px 14px;display:grid;gap:8px">
@@ -1112,6 +1093,7 @@
   const S = {
     search: f => { const d = formData(f); go('/products', { q: d.q.trim(), field: d.field }); },
     inquiry: f => {
+      toast('실제 문의는 CIJ@CIJKOREA.COM으로 보내 주세요.'); return;
       const d = formData(f); const err = m => { $('#inq-err').textContent = m; };
       if (!d.type) return err('문의 유형을 선택해 주세요.');
       if (!d.company?.trim() || !d.name?.trim()) return err('회사명과 담당자명을 입력해 주세요.');
@@ -1130,6 +1112,7 @@
       const ret = f.dataset.return; location.hash = '#' + (ret || (u.role === 'admin' ? '/admin' : '/'));
     },
     signup: f => {
+      toast('검토용 사이트에서는 개인정보를 등록하지 않습니다.'); return;
       const d = formData(f); const err = m => { $('#signup-err').textContent = m; };
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return err('올바른 이메일을 입력하세요.');
       if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(d.pw)) return err('비밀번호는 영문과 숫자를 포함해 8자 이상이어야 합니다.');
@@ -1144,6 +1127,7 @@
       toast('회원가입이 완료되었습니다.'); location.hash = '#/';
     },
     checkout: f => {
+      toast('검토용 사이트입니다. 실제 주문 및 결제는 아직 지원하지 않습니다.'); return;
       const d = formData(f);
       if (!d.receiver.trim() || !d.phone.trim() || !d.addr1.trim()) { toast('배송지 정보를 모두 입력하세요.'); return; }
       if (!d.agree) { toast('주문 내용 확인에 동의해 주세요.'); return; }
@@ -1168,6 +1152,7 @@
       } else finish();
     },
     quote: f => {
+      toast('검토용 사이트입니다. 실제 견적은 CIJ@CIJKOREA.COM으로 문의해 주세요.'); return;
       const d = formData(f);
       const items = quoteItems.filter(i => i.pid);
       if (!items.length && !d.memo.trim()) { toast('품목을 선택하거나 요청 사항에 품목을 적어주세요.'); return; }

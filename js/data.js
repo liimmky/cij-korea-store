@@ -1,5 +1,5 @@
 /* Phase 1 review catalog — provisional prices; no verified stock or SKU */
-window.SEED_VERSION = 4;
+window.SEED_VERSION = 5;
 window.TECHS = [
   {
     "id": "TIJ",
@@ -1048,5 +1048,281 @@ window.SEED_PRODUCTS = [
       "공급": "확인 후 견적"
     },
     "review": true
+  },
+  {
+    "id": "rea42",
+    "partNo": "검토-043",
+    "name": "REA JET DOD 흡수성 소재용 잉크",
+    "tech": "DOD",
+    "category": "ink",
+    "price": 200000,
+    "compat": [
+      "rj-dod"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "DOD inks absorbent surfaces",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea43",
+    "partNo": "검토-044",
+    "name": "REA JET DOD 비흡수성 소재용 잉크",
+    "tech": "DOD",
+    "category": "ink",
+    "price": 200000,
+    "compat": [
+      "rj-dod"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "DOD inks non-absorbent surfaces",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea44",
+    "partNo": "검토-045",
+    "name": "REA JET DOD 내열 잉크",
+    "tech": "DOD",
+    "category": "ink",
+    "price": 250000,
+    "compat": [
+      "rj-dod"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "DOD inks temperature resistant",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea45",
+    "partNo": "검토-046",
+    "name": "REA JET DOD 유분 침투형 잉크",
+    "tech": "DOD",
+    "category": "ink",
+    "price": 250000,
+    "compat": [
+      "rj-dod"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "DOD inks oil penetrating",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea46",
+    "partNo": "검토-047",
+    "name": "REA JET DOD 형광 잉크",
+    "tech": "DOD",
+    "category": "ink",
+    "price": 250000,
+    "compat": [
+      "rj-dod"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "DOD fluorescent inks",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea47",
+    "partNo": "검토-048",
+    "name": "REA JET PIEZO 흡수성 소재용 잉크",
+    "tech": "PIEZO",
+    "category": "ink",
+    "price": 250000,
+    "compat": [
+      "rj-up"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "UP Inks absorbent surfaces",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea48",
+    "partNo": "검토-049",
+    "name": "REA JET PIEZO 속건성 잉크",
+    "tech": "PIEZO",
+    "category": "ink",
+    "price": 250000,
+    "compat": [
+      "rj-up"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "UP inks quick-drying",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea49",
+    "partNo": "검토-050",
+    "name": "REA JET ST 고온 내열 마킹 잉크",
+    "tech": "ST",
+    "category": "ink",
+    "price": 250000,
+    "compat": [
+      "rj-st"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "ST Marking inks resistant to high temperatures",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea50",
+    "partNo": "검토-051",
+    "name": "REA JET ST 제거형 마킹 잉크",
+    "tech": "ST",
+    "category": "ink",
+    "price": 180000,
+    "compat": [
+      "rj-st"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "ST marking inks removable",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea51",
+    "partNo": "검토-052",
+    "name": "REA JET ST 형광 마킹 잉크",
+    "tech": "ST",
+    "category": "ink",
+    "price": 220000,
+    "compat": [
+      "rj-st"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "ST fluorescent marking inks",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea52",
+    "partNo": "검토-053",
+    "name": "REA JET ST 레이저 감응 잉크",
+    "tech": "ST",
+    "category": "ink",
+    "price": 250000,
+    "compat": [
+      "rj-st"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "ST marking inks laser sensitive",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
+  },
+  {
+    "id": "rea53",
+    "partNo": "검토-054",
+    "name": "REA JET PIEZO 무용제 잉크",
+    "tech": "PIEZO",
+    "category": "ink",
+    "price": 200000,
+    "compat": [
+      "rj-gk"
+    ],
+    "stock": 0,
+    "unit": "EA",
+    "color": "black",
+    "featured": false,
+    "desc": "제조사 공식 제품군 기준. 실제 품번, 용량, 공급 가능 여부 및 가격 확인 필요.",
+    "specs": {
+      "가격": "임시 검토가 (VAT 별도)",
+      "공급": "확인 후 견적"
+    },
+    "review": true,
+    "sourceTitle": "GK inks solvent-free",
+    "sourceUrl": "https://www.rea-jet.com/en/products/consumables"
   }
 ];

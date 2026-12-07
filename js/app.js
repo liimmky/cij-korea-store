@@ -110,7 +110,9 @@
       refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
       x: '<path d="M6 6l12 12M18 6 6 18"/>',
       filter: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
-      chev: '<path d="m9 6 6 6-6 6"/>'
+      chev: '<path d="m9 6 6 6-6 6"/>',
+      chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
     };
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
   };
@@ -256,7 +258,7 @@
         <div class="links">
           ${u ? `<span>${esc(u.company)} <b style="color:#fff">${esc(u.name)}</b>님</span><a href="#/mypage">마이페이지</a><a href="#" data-act="logout">로그아웃</a>`
               : `<a href="#/login">로그인</a><a href="#/signup">회원가입</a>`}
-          <a href="#/quote" class="hide-m">견적요청</a><a href="#" class="hide-m" data-act="cs">고객센터</a>
+          <a href="#" class="hide-m" data-act="inquiry">1:1 문의</a><a href="#/quote" class="hide-m">견적요청</a><a href="#" class="hide-m" data-act="cs">고객센터</a>
         </div>
       </div></div>
       <header class="site-header">
@@ -291,7 +293,7 @@
       <div class="grp">기술방식별</div>
       <a href="#/products">전체상품</a>${window.TECHS.map(x => `<a href="#/products?tech=${x.id}">${x.name} <span class="muted small">${x.full}</span></a>`).join('')}
       <div class="grp">바로가기</div>
-      <a href="#/equipment">장비 모델로 찾기</a><a href="#/products?cat=parts">유지보수 부품</a><a href="#/products?cat=cleaning">세척액</a><a href="#/quote">견적 요청</a><a href="#/cart">장바구니</a>
+      <a href="#/equipment">장비 모델로 찾기</a><a href="#/products?cat=parts">유지보수 부품</a><a href="#/products?cat=cleaning">세척액</a><a href="#/quote">견적 요청</a><a href="#" data-act="inquiry">1:1 문의하기</a><a href="#/cart">장바구니</a>
       <div class="grp">계정</div>
       ${u ? `<a href="#/mypage">마이페이지 · 주문내역</a>${u.role === 'admin' ? '<a href="#/admin">관리자 페이지</a>' : ''}<a href="#" data-act="logout">로그아웃</a>` : '<a href="#/login">로그인</a><a href="#/signup">회원가입</a>'}
     </div>`;
@@ -307,7 +309,7 @@
         <div><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="logo-mark" style="width:34px;height:34px">${logoMark}</span><strong style="color:#fff;font-size:17px">CIJ KOREA STORE</strong></div>
           <p style="margin:0;max-width:320px">산업용 잉크젯 프린터 잉크, 카트리지, 세척액, 유지보수 부품을 공급하는 CIJ KOREA의 B2B 전문 쇼핑몰입니다.</p></div>
         <div><h5>쇼핑 안내</h5>${window.TECHS.map(t => `<a href="#/products?tech=${t.id}">${t.name} 소모품</a>`).join('')}<a href="#/equipment">장비 모델로 찾기</a></div>
-        <div><h5>고객 서비스</h5><a href="#/quote">견적 요청</a><a href="#/mypage">주문·배송 조회</a><a href="#" data-act="cs">기술 지원 문의</a><a href="#/signup">사업자 회원가입</a></div>
+        <div><h5>고객 서비스</h5><a href="#/quote">견적 요청</a><a href="#/mypage">주문·배송 조회</a><a href="#" data-act="inquiry">1:1 문의하기</a><a href="#" data-act="cs">기술 지원 안내</a><a href="#/signup">사업자 회원가입</a></div>
         <div><h5>고객센터</h5><div class="cs">0000-0000</div><div>평일 09:00 – 18:00 (점심 12:00 – 13:00)</div><div>토·일·공휴일 휴무</div></div>
       </div>
       <div class="footer-bottom">
@@ -367,7 +369,7 @@
     const slides = [
       { eyebrow: 'INDUSTRIAL INKJET CONSUMABLES', h: '산업용 잉크젯 소모품,<br>장비 모델로 바로 찾으세요', p: 'Videojet · Domino · Markem-Imaje · Linx · Hitachi 등 주요 장비 호환 잉크, 솔벤트, 유지보수 부품을 한 곳에서 구매하세요.', btns: `<a class="btn lg accent" href="#/equipment">장비 모델로 찾기</a><a class="btn lg outline" href="#/products">전체 상품 보기</a>`, art: art(['p201', 'p101', 'p401']) },
       { eyebrow: 'B2B VOLUME PRICING', h: '10개 이상 5%, 30개 이상 10%<br>수량 할인 자동 적용', p: '사업자 회원 전용 세금계산서 발행, 공급가 30만원 이상 무료배송. 정기 소모품을 더 합리적으로 구매하세요.', btns: `<a class="btn lg accent" href="#/products?sort=featured">추천 상품 보기</a><a class="btn lg outline" href="#/signup">사업자 회원가입</a>`, art: art(['p701', 'p704', 'p304']) },
-      { eyebrow: 'QUOTATION REQUEST', h: '정기 구매·대량 발주는<br>견적 요청으로 더 빠르게', p: '품목과 수량을 남겨주시면 담당자가 영업일 기준 1일 이내 맞춤 견적을 회신해 드립니다.', btns: `<a class="btn lg accent" href="#/quote">견적 요청하기</a><a class="btn lg outline" href="#" data-act="cs">기술 상담</a>`, art: art(['p405', 'p601', 'p302']) }
+      { eyebrow: 'QUOTATION REQUEST', h: '정기 구매·대량 발주는<br>견적 요청으로 더 빠르게', p: '품목과 수량을 남겨주시면 담당자가 영업일 기준 1일 이내 맞춤 견적을 회신해 드립니다.', btns: `<a class="btn lg accent" href="#/quote">견적 요청하기</a><a class="btn lg outline" href="#" data-act="inquiry">1:1 문의하기</a>`, art: art(['p405', 'p601', 'p302']) }
     ];
     const cats = [['ink', 'drop'], ['makeup', 'flask'], ['cartridge', 'cartridge'], ['cleaning', 'spray'], ['parts', 'gear'], ['etc', 'box']];
     return `
@@ -507,7 +509,7 @@
         <div class="detail-info">
           <div style="display:flex;gap:6px">${badges(p)}<span class="badge">${esc(CAT[p.category]?.name)}</span></div>
           <h1>${esc(p.name)}</h1>
-          <div class="meta-row"><span>품번 <b class="mono">${esc(p.partNo)}</b></span><span>판매단위 <b>${esc(p.unit)}</b></span><span>재고 <b>${p.stock > 0 ? p.stock.toLocaleString() + ' ' + esc(p.unit) : '품절'}</b></span></div>
+          <div class="meta-row"><span>품번 <b class="mono">${esc(p.partNo)}</b></span><span>판매단위 <b>${esc(p.unit)}</b></span><span>재고 <b>${p.stock > 0 ? p.stock.toLocaleString() + ' ' + esc(p.unit) : '품절'}</b></span><a href="#" class="inq-link" data-act="inquiry" data-pid="${p.id}">${ic('chat', 15)} 이 상품 문의하기</a></div>
           <div class="price-box">
             <div class="p-main">${won(p.price)}<small>VAT 별도 · VAT 포함 ${won(p.price * 1.1)}</small></div>
             <table class="tier-table"><tr><th>구매 수량</th><th>1 – 9개</th><th>10 – 29개</th><th>30개 이상</th></tr>
@@ -935,7 +937,8 @@
     'drawer-close': () => $('#drawer').classList.remove('open'),
     'modal-close': closeModal,
     'modal-bg': (el, e) => { if (e.target === el) closeModal(); },
-    cs: () => openModal({ title: '고객센터 · 기술 지원', body: `<p style="margin-top:0"><b style="font-size:22px;color:var(--navy-800)">0000-0000</b><br><span class="muted">평일 09:00 – 18:00 (점심 12:00 – 13:00)</span></p><p>장비 모델별 소모품 선택, 잉크 계열 확인, 유지보수 부품 교체 주기 등 기술 상담을 제공합니다.</p><div class="notice">빠른 상담을 위해 장비 제조사·모델명과 현재 사용 중인 잉크 품번을 준비해 주세요.</div>`, foot: `<a class="btn outline" href="#/quote">견적 요청</a><button class="btn" data-act="modal-close">닫기</button>` }),
+    cs: () => openModal({ title: '고객센터 · 기술 지원', body: `<p style="margin-top:0"><b style="font-size:22px;color:var(--navy-800)">0000-0000</b><br><span class="muted">평일 09:00 – 18:00 (점심 12:00 – 13:00)</span></p><p>장비 모델별 소모품 선택, 잉크 계열 확인, 유지보수 부품 교체 주기 등 기술 상담을 제공합니다.</p><div class="notice">빠른 상담을 위해 장비 제조사·모델명과 현재 사용 중인 잉크 품번을 준비해 주세요.</div>`, foot: `<a class="btn outline" href="#/quote">견적 요청</a><button class="btn" data-act="inquiry">1:1 문의하기</button>` }),
+    inquiry: el => openInquiry(el.dataset.pid || (R.parts[0] === 'product' ? R.parts[1] : '')),
     logout: () => { localStorage.removeItem(K.session); toast('로그아웃되었습니다.'); location.hash = '#/'; render(); },
     add: el => addToCart(el.dataset.pid, 1),
     'add-many': el => { el.dataset.ids.split(',').forEach(id => addToCart(id, 1, true)); toast('자주 구매한 소모품을 담았습니다.', { href: '#/cart', text: '장바구니 보기' }); },
@@ -1022,6 +1025,59 @@
     saveProducts(ps); closeModal(); toast(id ? '상품을 수정했습니다.' : '상품을 등록했습니다.'); render();
   }
 
+  /* ---------------- 1:1 문의 (UI 전용) ----------------
+     현재는 화면만 동작합니다. 이메일 연동 시 sendInquiry() 안에서
+     ① 담당자에게 문의 내용 메일 발송 ② 고객에게 접수 완료 안내 메일 발송
+     을 서버 API로 호출하도록 교체하세요. */
+  const INQUIRY_TYPES = ['제품 문의', '호환 장비 확인', '주문 · 배송', '기술 지원 · A/S', '거래 · 세금계산서', '기타'];
+  function openInquiry(pid = '') {
+    const u = me(); const p = pid ? getProduct(pid) : null;
+    openModal({
+      title: `${ic('chat', 20)} 1:1 문의하기`, wide: true,
+      body: `<form id="inq-form" data-submit="inquiry" novalidate>
+        <p class="muted small" style="margin:0 0 16px">문의를 남겨주시면 담당자가 확인 후 이메일로 답변드립니다. (평일 09:00 – 18:00, 영업일 기준 1일 이내)</p>
+        <div class="field"><label>문의 유형<span class="req">*</span></label>
+          <div class="inq-types">${INQUIRY_TYPES.map((t, i) => `<label class="inq-type"><input type="radio" name="type" value="${t}" ${(p ? i === 0 : false) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+        ${p ? `<div class="inq-product"><div class="td-thumb">${productSvg(p)}</div><div style="min-width:0"><div class="small muted mono">${esc(p.partNo)}</div><b>${esc(p.name)}</b></div><input type="hidden" name="pid" value="${p.id}"></div>` : ''}
+        <div class="grid-2">
+          <div class="field"><label>회사명<span class="req">*</span></label><input class="input" name="company" value="${esc(u?.company || '')}"></div>
+          <div class="field"><label>담당자명<span class="req">*</span></label><input class="input" name="name" value="${esc(u?.name || '')}"></div>
+          <div class="field"><label>이메일 (답변 받을 주소)<span class="req">*</span></label><input class="input" type="email" name="email" value="${esc(u?.email || '')}" autocomplete="email"></div>
+          <div class="field"><label>연락처</label><input class="input" name="phone" value="${esc(u?.phone || '')}" inputmode="tel" placeholder="010-0000-0000"></div>
+        </div>
+        <div class="field"><label>사용 장비 (선택)</label><input class="input" name="equipment" placeholder="예: Videojet 1580, Domino Ax350i"></div>
+        <div class="field"><label>제목<span class="req">*</span></label><input class="input" name="subject" maxlength="80" value="${p ? esc(`[${p.partNo}] 상품 문의`) : ''}"></div>
+        <div class="field"><label>문의 내용<span class="req">*</span> <span class="muted" id="inq-count" style="font-weight:400">0 / 2000</span></label><textarea class="input" name="message" maxlength="2000" style="min-height:130px" placeholder="문의하실 내용을 자세히 적어주세요. 장비 모델, 사용 중인 잉크 품번, 증상 등을 함께 적어주시면 더 빠르게 답변드릴 수 있습니다."></textarea></div>
+        <div style="background:var(--bg-soft);border-radius:8px;padding:12px 14px;display:grid;gap:8px">
+          <label class="check small"><input type="checkbox" name="notify" checked> ${ic('mail', 16)} 접수 완료 안내 메일 받기</label>
+          <label class="check small"><input type="checkbox" name="agree"> [필수] 문의 답변을 위한 개인정보 수집·이용에 동의합니다.</label>
+        </div>
+        <p id="inq-err" class="small" style="color:var(--danger);min-height:20px;margin:10px 0 0"></p>
+      </form>`,
+      foot: `<button class="btn outline" data-act="modal-close">취소</button><button class="btn" type="submit" form="inq-form">${ic('mail', 16)} 문의 접수하기</button>`
+    });
+    const ta = $('#inq-form textarea[name=message]');
+    ta.addEventListener('input', () => { $('#inq-count').textContent = `${ta.value.length} / 2000`; });
+  }
+  // TODO(이메일 연동): 서버 API 호출로 교체. 지금은 접수번호만 만들어 성공 화면을 보여줍니다.
+  function sendInquiry(data) {
+    return Promise.resolve({ id: `INQ${ymd()}-${String(Math.floor(Math.random() * 9000) + 1000)}` });
+  }
+  function showInquiryDone(id, d) {
+    $('.modal-body').innerHTML = `<div style="text-align:center;padding:16px 4px 6px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--navy-50);display:grid;place-items:center;margin:0 auto 14px;color:var(--navy-800)">${ic('mail', 30)}</div>
+      <h3 style="margin:0 0 6px;font-size:21px;color:var(--navy-800)">문의가 접수되었습니다</h3>
+      <p class="muted" style="margin:0 0 18px">접수번호 <b class="mono" style="color:var(--navy-800)">${esc(id)}</b></p>
+      <div class="card" style="text-align:left"><div class="card-body" style="padding:14px 18px">
+        <div class="sum-row"><span class="muted">문의 유형</span><span>${esc(d.type)}</span></div>
+        <div class="sum-row"><span class="muted">제목</span><span style="text-align:right">${esc(d.subject)}</span></div>
+        <div class="sum-row"><span class="muted">답변 받을 이메일</span><span>${esc(d.email)}</span></div>
+      </div></div>
+      ${d.notify ? `<div class="notice" style="margin-top:14px;text-align:left">${esc(d.email)} 주소로 접수 완료 안내 메일이 발송됩니다.</div>` : ''}
+      <p class="small muted" style="margin:14px 0 0">※ 현재는 화면 데모입니다. 실제 메일 발송은 아직 연결되어 있지 않습니다.</p></div>`;
+    $('.modal-foot').innerHTML = `<button class="btn" data-act="modal-close">확인</button>`;
+  }
+
   /* ---------------- Change handlers ---------------- */
   const C = {
     'finder-mfr': el => {
@@ -1055,6 +1111,17 @@
   /* ---------------- Submit handlers ---------------- */
   const S = {
     search: f => { const d = formData(f); go('/products', { q: d.q.trim(), field: d.field }); },
+    inquiry: f => {
+      const d = formData(f); const err = m => { $('#inq-err').textContent = m; };
+      if (!d.type) return err('문의 유형을 선택해 주세요.');
+      if (!d.company?.trim() || !d.name?.trim()) return err('회사명과 담당자명을 입력해 주세요.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((d.email || '').trim())) return err('답변 받을 이메일 주소를 확인해 주세요.');
+      if (!d.subject?.trim() || !d.message?.trim()) return err('제목과 문의 내용을 입력해 주세요.');
+      if (!d.agree) return err('개인정보 수집·이용에 동의해 주세요.');
+      const btn = $('.modal-foot button[type=submit]'); btn.disabled = true; btn.textContent = '접수 중…';
+      const data = { ...d, email: d.email.trim(), subject: d.subject.trim(), notify: !!d.notify };
+      sendInquiry(data).then(r => showInquiryDone(r.id, data));
+    },
     finder: f => { const d = formData(f); if (!d.mfr && !d.q.trim()) { toast('제조사를 선택하거나 키워드를 입력하세요.'); return; } go('/products', { mfr: d.mfr, model: d.model, q: d.q.trim() }); },
     login: f => {
       const d = formData(f); const u = users().find(x => x.email.toLowerCase() === d.email.trim().toLowerCase());
@@ -1139,5 +1206,9 @@
 
   seed();
   renderFooter();
+  const fab = document.createElement('button');
+  fab.className = 'inquiry-fab'; fab.dataset.act = 'inquiry'; fab.setAttribute('aria-label', '1:1 문의하기');
+  fab.innerHTML = `${ic('chat', 22)}<span>문의하기</span>`;
+  document.body.appendChild(fab);
   render();
 })();

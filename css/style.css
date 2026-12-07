@@ -330,6 +330,21 @@ textarea.input { height: auto; min-height: 96px; padding: 10px 12px; resize: ver
 .spinner { width: 42px; height: 42px; border: 4px solid var(--navy-100); border-top-color: var(--navy-800); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 16px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ---------- 1:1 문의 ---------- */
+.inquiry-fab { position: fixed; right: 24px; bottom: 24px; z-index: 120; display: inline-flex; align-items: center; gap: 8px; height: 54px; padding: 0 22px 0 18px; border-radius: 27px; border: 0; background: var(--navy-800); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(7, 26, 51, .28); transition: transform .15s, background .15s; }
+body:has(.modal-backdrop) .inquiry-fab, body:has(.drawer.open) .inquiry-fab { display: none; }
+.inquiry-fab:hover { background: var(--navy-700); transform: translateY(-2px); }
+.inq-link { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
+.inq-link:hover { text-decoration: underline; }
+.inq-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.inq-type { cursor: pointer; }
+.inq-type input { position: absolute; opacity: 0; pointer-events: none; }
+.inq-type span { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--navy-700); text-align: center; padding: 0 6px; }
+.inq-type input:checked + span { border-color: var(--navy-800); background: var(--navy-800); color: #fff; }
+.inq-type input:focus-visible + span { box-shadow: 0 0 0 3px rgba(47, 111, 223, .25); }
+.inq-product { display: flex; gap: 12px; align-items: center; background: var(--navy-50); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+.modal-head h3 { display: flex; align-items: center; gap: 8px; }
+
 /* ---------- Footer ---------- */
 .site-footer { background: var(--navy-900); color: #93a3bb; font-size: 13px; padding: 40px 0 30px; margin-top: 0; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 30px; }
@@ -421,4 +436,7 @@ textarea.input { height: auto; min-height: 96px; padding: 10px 12px; resize: ver
   .logo-text strong { font-size: 16px; }
   .logo-mark { width: 34px; height: 34px; }
   .buy-btns { grid-template-columns: 1fr; }
+  .inquiry-fab { right: 16px; bottom: 16px; width: 54px; padding: 0; justify-content: center; }
+  .inquiry-fab span { display: none; }
+  .inq-types { grid-template-columns: 1fr 1fr; }
 }

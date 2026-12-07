@@ -350,7 +350,7 @@
     const art = ids => ids.map(byId).filter(Boolean).map((p, i) => `<div class="art-item" style="width:${i === 1 ? 170 : 130}px">${productSvg(p)}</div>`).join('');
     const slides = [
       { eyebrow: 'INDUSTRIAL INKJET CONSUMABLES', h: '산업용 잉크젯 소모품,<br>장비 모델로 바로 찾으세요', p: 'DIRECT-JET · REA JET · ROTTWEIL · UBS · REINER — 무라벨 직인쇄 전문 소모품 및 교체 부품.', btns: `<a class="btn lg accent" href="#/equipment">장비 모델로 찾기</a><a class="btn lg outline" href="#/products">전체 상품 보기</a>`, art: art(['p201', 'p101', 'p401']) },
-      { eyebrow: 'B2B VOLUME PRICING', h: '선입금 확인 후<br>매주 화요일 정기 출고', p: '공급가 50만원 이상 무료배송, 미만 착불. 모든 상품 가격은 VAT 별도이며 검토용 임시 가격입니다.', btns: `<a class="btn lg accent" href="#/products?sort=featured">추천 상품 보기</a><a class="btn lg outline" href="#/signup">사업자 회원가입</a>`, art: art(['p701', 'p903', 'p303']) },
+      { eyebrow: 'SHIPPING POLICY', h: '선입금 확인 후<br>매주 화요일 정기 출고', p: '공급가 50만원 이상 무료배송, 미만 착불. 모든 상품 가격은 VAT 별도이며 검토용 임시 가격입니다.', btns: `<a class="btn lg accent" href="#/products?sort=featured">추천 상품 보기</a><a class="btn lg outline" href="#/signup">사업자 회원가입</a>`, art: art(['p701', 'p903', 'p303']) },
       { eyebrow: 'QUOTATION REQUEST', h: '정기 구매·대량 발주는<br>견적 요청으로 더 빠르게', p: '품목과 수량을 CIJ@CIJKOREA.COM으로 보내주시면 확인 후 안내드립니다.', btns: `<a class="btn lg accent" href="#/quote">견적 요청하기</a><a class="btn lg outline" href="#" data-act="inquiry">1:1 문의하기</a>`, art: art(['p405', 'p601', 'p502']) }
     ];
     const cats = [['ink', 'drop'], ['makeup', 'flask'], ['cartridge', 'cartridge'], ['cleaning', 'spray'], ['parts', 'gear'], ['etc', 'box']];
@@ -491,7 +491,7 @@
         <div class="detail-info">
           <div style="display:flex;gap:6px">${badges(p)}<span class="badge">${esc(CAT[p.category]?.name)}</span></div>
           <h1>${esc(p.name)}</h1>
-          <div class="meta-row"><span>품번 <b class="mono">${esc(p.partNo)}</b></span><span>판매단위 <b>${esc(p.unit)}</b></span><span>재고 <b>${p.stock > 0 ? p.stock.toLocaleString() + ' ' + esc(p.unit)  : '확인 필요'}</b></span><a href="#" class="inq-link" data-act="inquiry" data-pid="${p.id}">${ic('chat', 15)} 이 상품 문의하기</a></div>
+          <div class="meta-row"><span>검토번호 <b class="mono">${esc(p.partNo)}</b></span><span>판매단위 <b>${esc(p.unit)}</b></span><span>재고 <b>${p.stock > 0 ? p.stock.toLocaleString() + ' ' + esc(p.unit)  : '확인 필요'}</b></span><a href="#" class="inq-link" data-act="inquiry" data-pid="${p.id}">${ic('chat', 15)} 이 상품 문의하기</a></div>
           <div class="price-box">
             <div class="p-main">${won(p.price)}<small>VAT 별도 · VAT 포함 ${won(p.price * 1.1)}</small></div>
             <p class="small muted">임시 검토가 · 대량 구매 별도 견적</p>
@@ -503,12 +503,12 @@
           </dl>
           <div class="buy-row">
             <div><div class="small muted" style="margin-bottom:6px">구매 수량</div>
-              <div class="qty"><button data-act="dq" data-d="-1" aria-label="감소">−</button><input id="d-qty" type="number" min="1" max="${Math.max(1, p.stock)}" value="1" aria-label="수량"><button data-act="dq" data-d="1" aria-label="증가">+</button></div></div>
+              <div class="qty"><button data-act="dq" data-d="-1" aria-label="감소">−</button><input id="d-qty" type="number" min="1" max="${(p.review ? 999 : Math.max(1, p.stock))}" value="1" aria-label="수량"><button data-act="dq" data-d="1" aria-label="증가">+</button></div></div>
             <div class="total"><div class="small muted" id="d-rate">&nbsp;</div><strong id="d-total">${won(p.price)}</strong><div class="small muted">VAT 별도</div></div>
           </div>
           <div class="buy-btns">
             <button class="btn lg outline" data-act="d-add" data-pid="${p.id}" ${p.stock <= 0 && !p.review ? 'disabled' : ''}>${ic('cart', 18)} 장바구니</button>
-            <button class="btn lg" data-act="d-buy" data-pid="${p.id}" ${p.stock <= 0 && !p.review ? 'disabled' : ''}>바로 구매</button>
+            <button class="btn lg" data-act="d-buy" data-pid="${p.id}" ${p.stock <= 0 && !p.review ? 'disabled' : ''}>주문서 미리보기</button>
             <button class="btn lg ghost quote" data-act="d-quote" data-pid="${p.id}" style="border:1px dashed var(--navy-600)">${ic('doc', 18)} 대량 구매 · 견적 요청</button>
           </div>
         </div>
@@ -530,7 +530,7 @@
   }
   function updateDetailTotal() {
     const p = getProduct(R.parts[1]); const inp = $('#d-qty'); if (!p || !inp) return;
-    let q = Math.max(1, Math.min(parseInt(inp.value) || 1, Math.max(1, p.stock))); inp.value = q;
+    let q = Math.max(1, Math.min(parseInt(inp.value) || 1, (p.review ? 999 : Math.max(1, p.stock)))); inp.value = q;
     const r = tierRate(q);
     $('#d-total').textContent = won(p.price * q * (1 - r));
     $('#d-rate').textContent = r ? `수량 할인 ${r * 100}% 적용` : '';

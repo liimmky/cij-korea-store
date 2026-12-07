@@ -98,10 +98,11 @@
     };
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
   };
-  const logoMark = `<svg width="24" height="24" viewBox="0 0 40 40"><circle cx="11" cy="20" r="5.5" fill="#6fa1ff"/><circle cx="23" cy="20" r="4" fill="#fff"/><circle cx="32" cy="20" r="2.6" fill="#fff" opacity=".6"/></svg>`;
+  const fallbackLogo = `<svg width="24" height="24" viewBox="0 0 40 40"><circle cx="11" cy="20" r="5.5" fill="#6fa1ff"/><circle cx="23" cy="20" r="4" fill="#fff"/><circle cx="32" cy="20" r="2.6" fill="#fff" opacity=".6"/></svg>`;
 
   /* ---------------- Product illustrations (SVG) ---------------- */
   const INK = { black: '#1d2330', white: '#ffffff', blue: '#2a5bd7', yellow: '#f2c230', red: '#d23a3a', uv: '#7b4dff', clear: '#8fbbe6', part: '#7d8aa0' };
+  const logoMark = `<img src="https://www.cijkorea.com/superboard/data/siteconfig/2023041817485216818077322075.png" alt="CIJ KOREA" style="width:100%;height:100%;object-fit:contain;background:white" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span style="display:none;color:white;font-size:10px;font-weight:bold">CIJ</span>`;
   function shapeOf(p) {
     if (p.shape) return p.shape;
     const map = { p303: 'box', p304: 'spray', p701: 'filter', p703: 'filter', p704: 'box', p802: 'jug', p801: 'box' };
@@ -109,6 +110,8 @@
     return { ink: 'bottle', makeup: 'bottle', cartridge: 'cartridge', cleaning: 'jug', parts: 'gear', etc: 'box' }[p.category] || 'bottle';
   }
   function productSvg(p) {
+    if (p.image && /^https:\/\//.test(p.image)) return `<img src="${esc(p.image)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span style="display:none;place-items:center;padding:16px">사진 확인 필요</span>`;
+    if (p.review) return `<div style="display:grid;place-items:center;align-content:center;gap:8px;width:100%;min-height:100px;color:#52647b;text-align:center;padding:12px"><span style="font-size:20px;font-weight:700">${esc(p.tech)}</span><span style="font-size:11px">상품 사진 준비 중</span></div>`;
     const c = INK[p.color] || INK.black;
     const stroke = p.color === 'white' ? ' stroke="#b8c2d0" stroke-width="1.5"' : '';
     const part = esc(String(p.partNo || '').slice(0, 12));
@@ -246,7 +249,7 @@
       <header class="site-header">
         <div class="container header-main">
           <button class="icon-btn menu-toggle" data-act="drawer" aria-label="메뉴">${ic('menu', 24)}</button>
-          <a class="logo" href="#/"><span class="logo-mark">${logoMark}</span><span class="logo-text"><strong>DIRECT INKJET</strong><span>무라벨 직인쇄 · INDUSTRIAL INKJET</span></span></a>
+          <a class="logo" href="#/"><span class="logo-mark">${logoMark}</span><span class="logo-text"><strong>DIRECT INKJET</strong><span>CIJ KOREA 운영 · 산업용 소모품</span></span></a>
           <form class="search" data-submit="search" role="search">
             <select name="field" aria-label="검색 범위">
               <option value="">통합검색</option><option value="part" ${R.q.field === 'part' ? 'selected' : ''}>품번</option><option value="model" ${R.q.field === 'model' ? 'selected' : ''}>장비모델</option>
@@ -294,9 +297,9 @@
         <div><h5>고객 서비스</h5><a href="#/quote">견적 요청</a><a href="#/mypage">주문·배송 조회</a><a href="#" data-act="inquiry">1:1 문의하기</a><a href="#" data-act="cs">기술 지원 안내</a><a href="#/signup">사업자 회원가입</a></div>
         <div><h5>고객센터</h5><div class="cs">031-378-3045</div><div>평일 09:00 – 18:00 (점심 12:00 – 13:00)</div><div>토·일·공휴일 휴무</div></div>
       </div>
-      <div class="footer-bottom">
-        상호: ㈜씨.아이.제이코리아 (CIJ KOREA) &nbsp;|&nbsp; 대표: 임진홍 &nbsp;|&nbsp; 사업자등록번호: 확인 예정 &nbsp;|&nbsp; 통신판매업 정보: 확인 예정<br>
-        주소: 경기도 오산시 서랑로 36 &nbsp;|&nbsp; 이메일: CIJ@CIJKOREA.COM<br>
+      <div class="footer-bottom"><a href="https://www.cijkorea.com/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">CIJ KOREA 공식 홈페이지</a><br>
+        상호: ㈜씨.아이.제이코리아 (CIJ KOREA) &nbsp;|&nbsp; 대표: 임진홍 &nbsp;|&nbsp; 사업자등록번호: 135-81-36517 &nbsp;|&nbsp; 통신판매업 정보: 확인 예정<br>
+        주소: (18100) 경기도 오산시 서랑로 36 (서랑동) &nbsp;|&nbsp; 이메일: CIJ@CIJKOREA.COM &nbsp;|&nbsp; 팩스: 031-378-3046<br>
         <span style="color:#6c7d97">© 2026 CIJ KOREA. All rights reserved. · 제품군 및 가격은 검토용이며 실제 호환성은 담당자 확인이 필요합니다.</span>
       </div>
     </div></div>`;
@@ -395,7 +398,7 @@
     const ps = products();
     return `<div class="page-head"><div class="container"><div class="crumbs"><a href="#/">홈</a> › 장비 모델로 찾기</div><h1>장비 모델로 찾기</h1></div></div>
       <div class="container" style="padding:28px 20px 60px">
-        <div class="notice" style="margin-bottom:22px">사용 중인 장비의 모델을 선택하면 호환되는 잉크·솔벤트·세척액·부품을 모아서 보여드립니다. 목록에 없는 장비는 <a href="#/quote" style="text-decoration:underline">견적 요청</a>으로 문의해 주세요.</div>
+        <div class="notice" style="margin-bottom:22px">사용 중인 장비의 모델을 선택하면 검토 대상 소모품을 확인할 수 있습니다. 실제 호환 여부는 담당자 확인이 필요합니다. 목록에 없는 장비는 <a href="#/quote" style="text-decoration:underline">견적 요청</a>으로 문의해 주세요.</div>
         <div style="display:grid;gap:16px">${window.MANUFACTURERS.map(m => `<div class="card"><div class="card-head"><h3>${esc(m.name)}</h3><a class="more-link" href="#/products?mfr=${m.id}">${esc(m.name)} 호환 전체 →</a></div>
           <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
           ${m.models.map(md => { const n = ps.filter(p => p.compat.includes(md.id)).length; return `<a class="filter-opt" href="#/products?mfr=${m.id}&model=${md.id}" style="border:1px solid var(--line);border-radius:8px;padding:12px 14px">
@@ -497,7 +500,7 @@
             <p class="small muted">임시 검토가 · 대량 구매 별도 견적</p>
           </div>
           <dl class="info-list">
-            <dt>호환 장비</dt><dd>${compatRows.length ? compatRows.map(m => `<a href="#/products?mfr=${m.mfr}&model=${m.id}" style="color:var(--accent)">${esc(m.mfrName)} ${esc(m.name)}</a>`).join(', ') : '범용'}</dd>
+            <dt>검토 대상 장비</dt><dd>${compatRows.length ? compatRows.map(m => `<a href="#/products?mfr=${m.mfr}&model=${m.id}" style="color:var(--accent)">${esc(m.mfrName)} ${esc(m.name)}</a>`).join(', ') : '범용'}</dd>
             <dt>배송</dt><dd>선입금 확인 후 매주 화요일 출고 · 공급가 50만원 이상 무료 / 미만 착불</dd>
             <dt>증빙</dt><dd>전자세금계산서 / 현금영수증 발행</dd>
           </dl>
@@ -515,7 +518,7 @@
       </div>
       <div class="tabs" role="tablist">
         <button class="active" data-act="tab" data-t="t-desc">상세정보</button><button data-act="tab" data-t="t-spec">제품 사양</button>
-        <button data-act="tab" data-t="t-compat">호환 장비 (${compatRows.length})</button><button data-act="tab" data-t="t-ship">배송·반품</button>
+        <button data-act="tab" data-t="t-compat">검토 대상 장비 (${compatRows.length})</button><button data-act="tab" data-t="t-ship">배송·반품</button>
       </div>
       <div class="tab-panel" id="t-desc"><p style="font-size:16px;max-width:820px">${esc(p.desc || '상세 설명이 준비 중입니다.')}</p>
         <div class="notice" style="max-width:820px;margin-top:16px">잉크와 메이크업(솔벤트)은 반드시 동일 계열 제품을 사용해 주십시오. 다른 계열 혼용 시 노즐 막힘·인쇄 불량의 원인이 될 수 있습니다. 취급 전 MSDS를 확인하시고 환기가 잘 되는 곳에서 사용하세요.</div></div>
@@ -1103,6 +1106,7 @@
     },
     finder: f => { const d = formData(f); if (!d.mfr && !d.q.trim()) { toast('제조사를 선택하거나 키워드를 입력하세요.'); return; } go('/products', { mfr: d.mfr, model: d.model, q: d.q.trim() }); },
     login: f => {
+      toast('검토용 사이트에서는 로그인 정보를 처리하지 않습니다.'); return;
       const d = formData(f); const u = users().find(x => x.email.toLowerCase() === d.email.trim().toLowerCase());
       if (!u || u.pw !== hash(d.pw)) { $('#login-err').textContent = '이메일 또는 비밀번호가 일치하지 않습니다.'; return; }
       LS.set(K.session, u.id); toast(`${u.name}님, 환영합니다.`);

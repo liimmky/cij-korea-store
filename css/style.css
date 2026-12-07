@@ -334,6 +334,7 @@ textarea.input { height: auto; min-height: 96px; padding: 10px 12px; resize: ver
 .inquiry-fab { position: fixed; right: 24px; bottom: 24px; z-index: 120; display: inline-flex; align-items: center; gap: 8px; height: 54px; padding: 0 22px 0 18px; border-radius: 27px; border: 0; background: var(--navy-800); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(7, 26, 51, .28); transition: transform .15s, background .15s; }
 body:has(.modal-backdrop) .inquiry-fab, body:has(.drawer.open) .inquiry-fab { display: none; }
 .inquiry-fab:hover { background: var(--navy-700); transform: translateY(-2px); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .inq-link { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
 .inq-link:hover { text-decoration: underline; }
 .inq-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

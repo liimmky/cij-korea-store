@@ -1,0 +1,6 @@
+{
+  "name": "cij-korea-store",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}

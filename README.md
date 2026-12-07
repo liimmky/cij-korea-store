@@ -21,7 +21,31 @@ python3 -m http.server 8731
 - `index.html`: 페이지 틀
 - `css/style.css`: 화이트와 네이비 디자인, PC·모바일 반응형 스타일
 - `js/data.js`: 기술방식, 분류, 제조사·장비 모델, 예시 상품 32종 (**상품을 수정하려면 이 파일을 고칩니다**)
-- `js/app.js`: 라우팅, 장바구니, 주문, 견적, 회원, 관리자 기능
+- `js/app.js`: 라우팅, 장바구니, 주문, 견적, 회원, 관리자, 1:1 문의 화면
+- `api/inquiry.js`: 1:1 문의 메일 발송 서버 함수 (Resend)
+
+## 1:1 문의 메일 (Resend)
+사이트의 "문의하기"로 접수된 내용은 `api/inquiry.js`(Vercel 서버리스 함수)가 [Resend](https://resend.com)로 보냅니다.
+- **담당자 알림 메일:** 담당자에게 문의 내용을 보냅니다. 이 메일에 답장하면 고객에게 바로 회신됩니다.
+- **고객 접수 안내 메일:** 고객이 "접수 완료 안내 메일 받기"를 체크한 경우에만 보냅니다.
+
+API 키는 서버(Vercel)에만 두고, 브라우저 코드에는 넣지 않습니다.
+
+### 설정 순서
+1. **Resend 가입과 API 키 발급:** https://resend.com 에 가입하고 API Keys에서 키를 만듭니다. 권한은 Sending access면 충분합니다.
+2. **도메인 인증:** Resend → Domains에서 회사 도메인을 추가하고, 안내된 DNS 레코드(SPF, DKIM)를 도메인 관리 화면에 등록합니다.
+   - 인증 전에는 `onboarding@resend.dev`로만 보낼 수 있고, 받는 사람도 **Resend 가입 이메일 본인**으로 제한됩니다.
+   - 그래서 인증 전에는 고객 안내 메일이 발송되지 않습니다. 이때도 접수 자체는 정상 처리됩니다.
+3. **Vercel 배포:** https://vercel.com 에서 Add New → Project를 누르고 이 GitHub 저장소를 Import합니다. 프레임워크는 Other로 두고 그대로 Deploy하면 됩니다.
+4. **환경 변수 등록:** Vercel → Settings → Environment Variables에 아래 값을 등록한 뒤 Redeploy합니다. 형식은 `.env.example`를 참고하세요.
+
+| 이름 | 필수 | 설명 |
+|---|---|---|
+| `RESEND_API_KEY` | ✅ | Resend API 키 (`re_...`) |
+| `COMPLAINT_TO` | ✅ | 문의를 받을 이메일. 쉼표로 여러 개 입력 가능. `COMPLIAINT_TO` 철자도 인식합니다 |
+| `COMPLAINT_FROM` | | 메일을 보내는(응답하는) 주소. 예: `no-reply@회사도메인.com`. 보낸 사람 이름은 "DIRECT INKJET"으로 표시됩니다. 비워두면 `onboarding@resend.dev`를 사용합니다 |
+
+로컬에서 `python3 -m http.server`로 열면 `/api/inquiry`가 없어서 문의 접수 시 오류 안내가 나옵니다. 메일 발송은 Vercel에 배포한 주소에서 테스트하세요.
 
 ## 실제 운영 전에 바꿔야 할 것
 - **결제**: 지금은 결제 흉내만 냅니다. 토스페이먼츠, KG이니시스 같은 PG사를 연동해야 합니다.

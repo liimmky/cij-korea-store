@@ -1007,10 +1007,9 @@
     saveProducts(ps); closeModal(); toast(id ? '상품을 수정했습니다.' : '상품을 등록했습니다.'); render();
   }
 
-  /* ---------------- 1:1 문의 (UI 전용) ----------------
-     현재는 화면만 동작합니다. 이메일 연동 시 sendInquiry() 안에서
-     ① 담당자에게 문의 내용 메일 발송 ② 고객에게 접수 완료 안내 메일 발송
-     을 서버 API로 호출하도록 교체하세요. */
+  /* ---------------- 1:1 문의 ----------------
+     접수하면 /api/inquiry (Vercel 서버리스 함수, api/inquiry.js) 가 Resend로
+     ① 담당자 알림 메일 ② 고객 접수 안내 메일(선택 시) 을 발송합니다. */
   const INQUIRY_TYPES = ['제품 문의', '호환 장비 확인', '주문 · 배송', '기술 지원 · A/S', '거래 · 세금계산서', '기타'];
   function openInquiry(pid = '') {
     const u = me(); const p = pid ? getProduct(pid) : null;
@@ -1018,9 +1017,10 @@
       title: `${ic('chat', 20)} 1:1 문의하기`, wide: true,
       body: `<form id="inq-form" data-submit="inquiry" novalidate>
         <p class="muted small" style="margin:0 0 16px">문의를 남겨주시면 담당자가 확인 후 이메일로 답변드립니다. (평일 09:00 – 18:00, 영업일 기준 1일 이내)</p>
+        <div class="hp" aria-hidden="true"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="field"><label>문의 유형<span class="req">*</span></label>
           <div class="inq-types">${INQUIRY_TYPES.map((t, i) => `<label class="inq-type"><input type="radio" name="type" value="${t}" ${(p ? i === 0 : false) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
-        ${p ? `<div class="inq-product"><div class="td-thumb">${productSvg(p)}</div><div style="min-width:0"><div class="small muted mono">${esc(p.partNo)}</div><b>${esc(p.name)}</b></div><input type="hidden" name="pid" value="${p.id}"></div>` : ''}
+        ${p ? `<div class="inq-product"><div class="td-thumb">${productSvg(p)}</div><div style="min-width:0"><div class="small muted mono">${esc(p.partNo)}</div><b>${esc(p.name)}</b></div><input type="hidden" name="partNo" value="${esc(p.partNo)}"><input type="hidden" name="productName" value="${esc(p.name)}"></div>` : ''}
         <div class="grid-2">
           <div class="field"><label>회사명<span class="req">*</span></label><input class="input" name="company" value="${esc(u?.company || '')}"></div>
           <div class="field"><label>담당자명<span class="req">*</span></label><input class="input" name="name" value="${esc(u?.name || '')}"></div>
@@ -1041,11 +1041,16 @@
     const ta = $('#inq-form textarea[name=message]');
     ta.addEventListener('input', () => { $('#inq-count').textContent = `${ta.value.length} / 2000`; });
   }
-  // TODO(이메일 연동): 서버 API 호출로 교체. 지금은 접수번호만 만들어 성공 화면을 보여줍니다.
-  function sendInquiry(data) {
-    return Promise.resolve({ id: `INQ${ymd()}-${String(Math.floor(Math.random() * 9000) + 1000)}` });
+  async function sendInquiry(data) {
+    let res, body = {};
+    try {
+      res = await fetch('api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      body = await res.json().catch(() => ({}));
+    } catch { throw new Error('네트워크 오류로 문의를 보내지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.'); }
+    if (!res.ok || !body.id) throw new Error(body.error || '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 CIJ@CIJKOREA.COM으로 연락해 주세요.');
+    return body;
   }
-  function showInquiryDone(id, d) {
+  function showInquiryDone(id, d, notified) {
     $('.modal-body').innerHTML = `<div style="text-align:center;padding:16px 4px 6px">
       <div style="width:64px;height:64px;border-radius:50%;background:var(--navy-50);display:grid;place-items:center;margin:0 auto 14px;color:var(--navy-800)">${ic('mail', 30)}</div>
       <h3 style="margin:0 0 6px;font-size:21px;color:var(--navy-800)">문의가 접수되었습니다</h3>
@@ -1055,8 +1060,10 @@
         <div class="sum-row"><span class="muted">제목</span><span style="text-align:right">${esc(d.subject)}</span></div>
         <div class="sum-row"><span class="muted">답변 받을 이메일</span><span>${esc(d.email)}</span></div>
       </div></div>
-      ${d.notify ? `<div class="notice" style="margin-top:14px;text-align:left">${esc(d.email)} 주소로 접수 완료 안내 메일이 발송됩니다.</div>` : ''}
-      <p class="small muted" style="margin:14px 0 0">※ 현재는 화면 데모입니다. 실제 메일 발송은 아직 연결되어 있지 않습니다.</p></div>`;
+      ${d.notify ? (notified
+        ? `<div class="notice" style="margin-top:14px;text-align:left">${esc(d.email)} 주소로 접수 완료 안내 메일을 보냈습니다. 메일이 보이지 않으면 스팸함을 확인해 주세요.</div>`
+        : `<div class="notice" style="margin-top:14px;text-align:left">문의는 정상 접수되었지만 안내 메일은 보내지 못했습니다. 답변은 입력하신 이메일로 드립니다.</div>`) : ''}
+      <p class="small muted" style="margin:14px 0 0">담당자가 확인 후 영업일 기준 1일 이내에 답변드립니다.</p></div>`;
     $('.modal-foot').innerHTML = `<button class="btn" data-act="modal-close">확인</button>`;
   }
 
@@ -1094,16 +1101,18 @@
   const S = {
     search: f => { const d = formData(f); go('/products', { q: d.q.trim(), field: d.field }); },
     inquiry: f => {
-      toast('실제 문의는 CIJ@CIJKOREA.COM으로 보내 주세요.'); return;
       const d = formData(f); const err = m => { $('#inq-err').textContent = m; };
       if (!d.type) return err('문의 유형을 선택해 주세요.');
       if (!d.company?.trim() || !d.name?.trim()) return err('회사명과 담당자명을 입력해 주세요.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((d.email || '').trim())) return err('답변 받을 이메일 주소를 확인해 주세요.');
       if (!d.subject?.trim() || !d.message?.trim()) return err('제목과 문의 내용을 입력해 주세요.');
       if (!d.agree) return err('개인정보 수집·이용에 동의해 주세요.');
-      const btn = $('.modal-foot button[type=submit]'); btn.disabled = true; btn.textContent = '접수 중…';
-      const data = { ...d, email: d.email.trim(), subject: d.subject.trim(), notify: !!d.notify };
-      sendInquiry(data).then(r => showInquiryDone(r.id, data));
+      const btn = $('.modal-foot button[type=submit]'); const label = btn.innerHTML;
+      btn.disabled = true; btn.textContent = '접수 중…'; err('');
+      const data = { ...d, email: d.email.trim(), subject: d.subject.trim(), notify: !!d.notify, agree: true };
+      sendInquiry(data)
+        .then(r => showInquiryDone(r.id, data, r.notified))
+        .catch(e => { err(e.message); btn.disabled = false; btn.innerHTML = label; });
     },
     finder: f => { const d = formData(f); if (!d.mfr && !d.q.trim()) { toast('제조사를 선택하거나 키워드를 입력하세요.'); return; } go('/products', { mfr: d.mfr, model: d.model, q: d.q.trim() }); },
     login: f => {

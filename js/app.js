@@ -215,6 +215,24 @@
     $('#drawer').classList.remove('open');
     document.title = (pageTitle ? pageTitle + ' | ' : '') + 'DIRECT INKJET';
   }
+
+  const CPQ = {
+    TIJ: ['DIRECT-JET 기본형','DIRECT-JET OEM 통합형'],
+    CIJ: ['ROTTWEIL I-JET','DIRECT-JET DZ (협의)'],
+    DOD: ['REA JET DOD 2.0'],
+    PIEZO: ['REA JET UP','UBS HRX','DIRECT-JET D-541 (협의)'],
+    ST: ['REA JET ST / STF','REA JET EDS'],
+    LASER: ['DIRECT-JET 레이저 (협의)'],
+    HANDHELD: ['REINER 1025 sense','DIRECT-JET Hand-Jet'],
+    LABELER: ['APL 35Si','APL 38s']
+  };
+  function viewConfigurator() {
+    pageTitle = '장비 맞춤 견적';
+    const tech = Object.hasOwn(CPQ,R.q.tech) ? R.q.tech : 'TIJ';
+    const field = (label,name,options) => `<div class="field"><label>${label}</label><select class="input" name="${name}" required>${options.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>`;
+    const extra = {TIJ:['카트리지형','벌크형 검토'],CIJ:['일반 잉크','안료 잉크 검토'],DOD:['대문자','점·라인'],PIEZO:['단색','컬러 검토'],ST:['점 마킹','라인 마킹'],LASER:['파이버 검토','CO2 검토','UV 검토'],HANDHELD:['수동','스캔 연동'],LABELER:['박스','팔레트']}[tech];
+    return `<div class="container section"><h1>장비 맞춤 견적</h1><p class="muted">기술방식 → 기본 장비 → 인쇄 조건 → 옵션 → 기업 정보. 가격은 공개하지 않으며 담당자가 검토 후 회신합니다.</p><div class="card"><div class="card-body"><h3>01 기술방식 선택</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 24px">${Object.keys(CPQ).map(t=>`<a class="btn ${t===tech?'':'outline'}" href="#/configure?tech=${t}">${t}</a>`).join('')}</div><form data-submit="configure"><h3>02 기본 장비 및 인쇄 조건</h3><div class="grid-2">${field('기본 장비','model',CPQ[tech])}${field('기술 옵션','variant',extra)}${field('인쇄 소재','material',['미정 / 상담 필요','종이·박스','플라스틱·필름','금속','유리','고무','기타'])}${field('인쇄 내용','content',['문자·날짜','바코드·QR','로고·이미지','복합'])}<div class="field"><label>인쇄 높이 / 폭 (mm)</label><input class="input" name="width" placeholder="미정 가능"></div><div class="field"><label>라인 속도 (m/min)</label><input class="input" name="speed" placeholder="미정 가능"></div></div><h3>03 설치 및 추가 옵션</h3><div style="display:grid;gap:8px;margin:12px 0">${['센서·엔코더','브라켓·스탠드','PLC / MES 연동','비전 검사','현장 설치·시운전','샘플 테스트'].map(o=>`<label class="check"><input type="checkbox" name="option" value="${o}"> ${o}</label>`).join('')}</div><div class="field"><label>수량</label><input class="input" type="number" min="1" max="999" name="qty" value="1" required></div><h3>04 기업 정보</h3><div class="grid-2"><div class="field"><label>회사명 *</label><input class="input" name="company" required maxlength="100"></div><div class="field"><label>담당자 *</label><input class="input" name="name" required maxlength="80"></div><div class="field"><label>업무 이메일 *</label><input class="input" type="email" name="email" required maxlength="150"></div><div class="field"><label>연락처 *</label><input class="input" type="tel" name="phone" required maxlength="40"></div></div><div class="field"><label>추가 요청사항</label><textarea class="input" name="memo" maxlength="1000"></textarea></div><label class="check"><input type="checkbox" required> 입력 내용을 이메일로 CIJ KOREA에 전달하는 데 동의합니다.</label><p class="small muted">현재는 이메일 작성 단계입니다. 자동 산출·회원 인증·발송 서버 연동 전이며, 이메일 앱에서 직접 발송해야 접수됩니다. 선택 옵션은 기술 검토 후 확정됩니다.</p><button class="btn lg" type="submit">구성 내역 이메일로 문의</button></form></div></div></div>`;
+  }
   let pageTitle = '';
   function route(r) {
     const [a, b] = r.parts;
@@ -223,6 +241,7 @@
       case undefined: return viewHome();
       case 'products': return viewProducts(r.q);
       case 'equipment': return viewEquipment();
+      case 'configure': return viewConfigurator();
       case 'product': return viewDetail(b);
       case 'cart': return viewCart();
       case 'checkout': return viewCheckout(r.q);
@@ -277,7 +296,7 @@
           <span class="sep"></span>
           <a href="#/products?cat=parts" class="${navOn(isList && R.q.cat === 'parts')}">유지보수 부품</a>
           <a href="#/products?cat=cleaning" class="${navOn(isList && R.q.cat === 'cleaning')}">세척액</a>
-          <a href="#/equipment" class="${navOn(R.parts[0] === 'equipment')}">장비 모델로 찾기</a>
+          <a href="#/equipment" class="${navOn(R.parts[0] === 'equipment')}">장비 모델로 찾기</a><a href="#/configure">장비 맞춤 견적</a>
           <a href="#/quote" class="nav-quote ${navOn(R.parts[0] === 'quote')}">${ic('doc', 16)}&nbsp;견적 요청</a>
         </div></nav>
       </header>`;
@@ -1180,6 +1199,7 @@
       toast('회원가입이 완료되었습니다.'); location.hash = '#/';
     },
     checkout: f => {
+      toast('현재 실제 주문 및 결제는 준비 중입니다.'); return;
       const d = formData(f);
       if (!d.receiver.trim() || !d.phone.trim() || !d.addr1.trim()) { toast('배송지 정보를 모두 입력하세요.'); return; }
       if (!d.agree) { toast('주문 내용 확인에 동의해 주세요.'); return; }
@@ -1206,6 +1226,11 @@
           .then(async res => { const j = await res.json().catch(() => ({})); if (!res.ok || !j.url) throw new Error((j.error || '결제창을 열지 못했습니다.') + (j.code ? ` (오류 코드: ${j.code})` : '')); location.href = j.url; })
           .catch(e => { localStorage.removeItem(PENDING); btn.disabled = false; btn.innerHTML = label; toast(e.message.includes('fetch') ? '네트워크 오류로 결제창을 열지 못했습니다.' : e.message); });
       } else finish();
+    },
+    configure: f => {
+      const d = new FormData(f);
+      const lines = ['장비 맞춤 견적 문의', '기술방식: '+R.q.tech, ...['model','variant','material','content','width','speed','qty','company','name','email','phone','memo'].map(k=>k+': '+(d.get(k)||'미정')), '추가 옵션: '+d.getAll('option').join(', ')];
+      location.href = 'mailto:CIJ@CIJKOREA.COM?subject='+encodeURIComponent('장비 맞춤 견적 문의')+'&body='+encodeURIComponent(lines.join('\n'));
     },
     quote: f => {
       toast('검토용 사이트입니다. 실제 견적은 CIJ@CIJKOREA.COM으로 문의해 주세요.'); return;

@@ -297,7 +297,7 @@
       <div class="footer-bottom">
         상호: ㈜씨.아이.제이코리아 (CIJ KOREA) &nbsp;|&nbsp; 대표: 임진홍 &nbsp;|&nbsp; 사업자등록번호: 확인 예정 &nbsp;|&nbsp; 통신판매업 정보: 확인 예정<br>
         주소: 경기도 오산시 서랑로 36 &nbsp;|&nbsp; 이메일: CIJ@CIJKOREA.COM<br>
-        <span style="color:#6c7d97">© 2026 CIJ KOREA. All rights reserved. · 표시된 제조사명·모델명은 호환 장비 안내 목적으로만 사용됩니다.</span>
+        <span style="color:#6c7d97">© 2026 CIJ KOREA. All rights reserved. · 제품군 및 가격은 검토용이며 실제 호환성은 담당자 확인이 필요합니다.</span>
       </div>
     </div></div>`;
   }
@@ -309,7 +309,7 @@
     return names.slice(0, n).map(esc).join(', ') + (names.length > n ? ` 외 ${names.length - n}종` : '');
   }
   function stockText(p) {
-    if (p.stock <= 0) return '<span class="stock-out">품절 · 견적 문의</span>';
+    if (p.stock <= 0) return '<span class="stock-out">재고 확인 필요 · 견적 문의</span>';
     if (p.stock < 20) return `<span class="stock-low">재고 ${p.stock}${esc(p.unit)} 남음</span>`;
     return '';
   }
@@ -324,7 +324,7 @@
         <div class="pc-price"><strong>${won(p.price)}</strong><span>VAT 별도</span></div>
         ${stockText(p)}
         <div class="pc-actions">
-          <button class="btn sm" data-act="add" data-pid="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>${ic('cart', 16)} 담기</button>
+          <button class="btn sm" data-act="add" data-pid="${p.id}" ${p.stock <= 0 && !p.review ? 'disabled' : ''}>${ic('cart', 16)} 담기</button>
           <a class="btn sm outline" href="#/product/${p.id}">상세</a>
         </div>
       </div></article>`;
@@ -350,8 +350,8 @@
     const art = ids => ids.map(byId).filter(Boolean).map((p, i) => `<div class="art-item" style="width:${i === 1 ? 170 : 130}px">${productSvg(p)}</div>`).join('');
     const slides = [
       { eyebrow: 'INDUSTRIAL INKJET CONSUMABLES', h: '산업용 잉크젯 소모품,<br>장비 모델로 바로 찾으세요', p: 'DIRECT-JET · REA JET · ROTTWEIL · UBS · REINER — 무라벨 직인쇄 전문 소모품 및 교체 부품.', btns: `<a class="btn lg accent" href="#/equipment">장비 모델로 찾기</a><a class="btn lg outline" href="#/products">전체 상품 보기</a>`, art: art(['p201', 'p101', 'p401']) },
-      { eyebrow: 'B2B VOLUME PRICING', h: '선입금 확인 후<br>매주 화요일 정기 출고', p: '공급가 50만원 이상 무료배송, 미만 착불. 모든 상품 가격은 VAT 별도이며 검토용 임시 가격입니다.', btns: `<a class="btn lg accent" href="#/products?sort=featured">추천 상품 보기</a><a class="btn lg outline" href="#/signup">사업자 회원가입</a>`, art: art(['p701', 'p704', 'p304']) },
-      { eyebrow: 'QUOTATION REQUEST', h: '정기 구매·대량 발주는<br>견적 요청으로 더 빠르게', p: '품목과 수량을 남겨주시면 담당자가 영업일 기준 1일 이내 맞춤 견적을 회신해 드립니다.', btns: `<a class="btn lg accent" href="#/quote">견적 요청하기</a><a class="btn lg outline" href="#" data-act="inquiry">1:1 문의하기</a>`, art: art(['p405', 'p601', 'p302']) }
+      { eyebrow: 'B2B VOLUME PRICING', h: '선입금 확인 후<br>매주 화요일 정기 출고', p: '공급가 50만원 이상 무료배송, 미만 착불. 모든 상품 가격은 VAT 별도이며 검토용 임시 가격입니다.', btns: `<a class="btn lg accent" href="#/products?sort=featured">추천 상품 보기</a><a class="btn lg outline" href="#/signup">사업자 회원가입</a>`, art: art(['p701', 'p903', 'p303']) },
+      { eyebrow: 'QUOTATION REQUEST', h: '정기 구매·대량 발주는<br>견적 요청으로 더 빠르게', p: '품목과 수량을 CIJ@CIJKOREA.COM으로 보내주시면 확인 후 안내드립니다.', btns: `<a class="btn lg accent" href="#/quote">견적 요청하기</a><a class="btn lg outline" href="#" data-act="inquiry">1:1 문의하기</a>`, art: art(['p405', 'p601', 'p502']) }
     ];
     const cats = [['ink', 'drop'], ['makeup', 'flask'], ['cartridge', 'cartridge'], ['cleaning', 'spray'], ['parts', 'gear'], ['etc', 'box']];
     return `
@@ -491,11 +491,10 @@
         <div class="detail-info">
           <div style="display:flex;gap:6px">${badges(p)}<span class="badge">${esc(CAT[p.category]?.name)}</span></div>
           <h1>${esc(p.name)}</h1>
-          <div class="meta-row"><span>품번 <b class="mono">${esc(p.partNo)}</b></span><span>판매단위 <b>${esc(p.unit)}</b></span><span>재고 <b>${p.stock > 0 ? p.stock.toLocaleString() + ' ' + esc(p.unit) : '품절'}</b></span><a href="#" class="inq-link" data-act="inquiry" data-pid="${p.id}">${ic('chat', 15)} 이 상품 문의하기</a></div>
+          <div class="meta-row"><span>품번 <b class="mono">${esc(p.partNo)}</b></span><span>판매단위 <b>${esc(p.unit)}</b></span><span>재고 <b>${p.stock > 0 ? p.stock.toLocaleString() + ' ' + esc(p.unit)  : '확인 필요'}</b></span><a href="#" class="inq-link" data-act="inquiry" data-pid="${p.id}">${ic('chat', 15)} 이 상품 문의하기</a></div>
           <div class="price-box">
             <div class="p-main">${won(p.price)}<small>VAT 별도 · VAT 포함 ${won(p.price * 1.1)}</small></div>
-            <table class="tier-table"><tr><th>구매 수량</th><th>1 – 9개</th><th>10 – 29개</th><th>30개 이상</th></tr>
-              <tr><td>개당 단가</td><td>${won(p.price)}</td><td>${won(p.price * .95)} <span class="muted">(5%↓)</span></td><td>${won(p.price * .9)} <span class="muted">(10%↓)</span></td></tr></table>
+            <p class="small muted">임시 검토가 · 대량 구매 별도 견적</p>
           </div>
           <dl class="info-list">
             <dt>호환 장비</dt><dd>${compatRows.length ? compatRows.map(m => `<a href="#/products?mfr=${m.mfr}&model=${m.id}" style="color:var(--accent)">${esc(m.mfrName)} ${esc(m.name)}</a>`).join(', ') : '범용'}</dd>
@@ -508,8 +507,8 @@
             <div class="total"><div class="small muted" id="d-rate">&nbsp;</div><strong id="d-total">${won(p.price)}</strong><div class="small muted">VAT 별도</div></div>
           </div>
           <div class="buy-btns">
-            <button class="btn lg outline" data-act="d-add" data-pid="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>${ic('cart', 18)} 장바구니</button>
-            <button class="btn lg" data-act="d-buy" data-pid="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>바로 구매</button>
+            <button class="btn lg outline" data-act="d-add" data-pid="${p.id}" ${p.stock <= 0 && !p.review ? 'disabled' : ''}>${ic('cart', 18)} 장바구니</button>
+            <button class="btn lg" data-act="d-buy" data-pid="${p.id}" ${p.stock <= 0 && !p.review ? 'disabled' : ''}>바로 구매</button>
             <button class="btn lg ghost quote" data-act="d-quote" data-pid="${p.id}" style="border:1px dashed var(--navy-600)">${ic('doc', 18)} 대량 구매 · 견적 요청</button>
           </div>
         </div>
@@ -540,9 +539,9 @@
   /* ---------------- Cart helpers ---------------- */
   function addToCart(pid, qty = 1, silent = false) {
     const p = getProduct(pid); if (!p) return false;
-    if (p.stock <= 0) { toast('품절 상품입니다. 견적 요청을 이용해 주세요.'); return false; }
+    if (p.stock <= 0 && !p.review) { toast('재고 확인이 필요한 상품입니다. 견적 요청을 이용해 주세요.'); return false; }
     const c = cart(); const line = c.find(x => x.pid === pid);
-    const next = Math.min((line?.qty || 0) + qty, p.stock);
+    const next = Math.min((line?.qty || 0) + qty, p.review ? 999 : p.stock);
     if (line) line.qty = next; else c.push({ pid, qty: next });
     saveCart(c);
     if (!silent) toast(next < (line ? line.qty : 0) + qty ? `재고 한도(${p.stock})까지 담았습니다.` : '장바구니에 담았습니다.', { href: '#/cart', text: '장바구니 보기' });
@@ -576,7 +575,7 @@
             <div class="ci-price"><strong>${won(l.price * l.qty * (1 - r))}</strong>${r ? `<span class="small" style="color:var(--accent)">${r * 100}% 할인 적용</span>` : '<span class="small muted">VAT 별도</span>'}</div>
             <button class="x-btn" data-act="cart-rm" data-pid="${l.pid}" aria-label="삭제">×</button></div>`; }).join('')}
           </div>
-          <div class="notice" style="margin-top:14px">동일 품목 10개 이상 5%, 30개 이상 10% 수량 할인이 자동 적용됩니다. 더 큰 수량이나 정기 공급은 견적 요청을 이용해 주세요.</div>
+          <div class="notice" style="margin-top:14px">대량 구매 및 정기 공급은 별도 견적을 요청해 주세요.</div>
         </div>
         ${summaryBox(s, `<div style="display:grid;gap:8px;margin-top:18px"><a class="btn lg block" href="#/checkout">주문하기</a><a class="btn block outline" href="#/quote?from=cart">${ic('doc', 16)} 이 품목으로 견적 요청</a><a class="btn block ghost" href="#/products">쇼핑 계속하기</a></div>`)}
       </div>`}</div>`;
@@ -585,7 +584,7 @@
   /* ---------------- Views: Checkout ---------------- */
   const DIRECT = 'cijk_direct';
   function checkoutLines(q) {
-    if (q.direct) { const d = JSON.parse(sessionStorage.getItem(DIRECT) || 'null'); const p = d && getProduct(d.pid); return p ? [{ pid: p.id, name: p.name, partNo: p.partNo, price: p.price, qty: Math.min(d.qty, p.stock), p }] : []; }
+    if (q.direct) { const d = JSON.parse(sessionStorage.getItem(DIRECT) || 'null'); const p = d && getProduct(d.pid); return p ? [{ pid: p.id, name: p.name, partNo: p.partNo, price: p.price, qty: Math.min(d.qty, p.review ? 999 : p.stock), p }] : []; }
     return cartLines();
   }
   function viewCheckout(q) {
@@ -697,16 +696,14 @@
         <p id="login-err" class="small" style="color:var(--danger);min-height:20px;margin:0 0 8px"></p>
         <button class="btn lg block">로그인</button>
       </form>
-      <div class="demo-box"><b>테스트 계정</b> (예시 데이터)<br>
-        고객: demo@example.com / demo1234 &nbsp;<button class="btn sm outline" data-act="demo-fill" data-u="demo">입력</button><br>
-        관리자: admin@example.com / admin1234 &nbsp;<button class="btn sm outline" data-act="demo-fill" data-u="admin">입력</button></div>
+      <p class="small muted">회원 기능은 서버 연동 후 제공됩니다.</p>
       <p class="small muted" style="text-align:center;margin:0">아직 회원이 아니신가요? <a href="#/signup" style="color:var(--accent);font-weight:600">사업자 회원가입</a></p>
     </div></div>`;
   }
   function viewSignup() {
     pageTitle = '회원가입';
     return `<div class="auth-wrap wide"><div class="auth-card">
-      <h1>사업자 회원가입</h1><p class="muted" style="margin:0 0 22px">가입 후 수량 할인, 세금계산서 발행, 주문 내역 재구매 기능을 이용할 수 있습니다.</p>
+      <h1>사업자 회원가입</h1><p class="muted" style="margin:0 0 22px">회원 기능은 서버 연동 후 제공됩니다.</p>
       <form data-submit="signup" novalidate>
         <div class="field"><label>이메일 (아이디)<span class="req">*</span></label><input class="input" name="email" type="email" autocomplete="username" required></div>
         <div class="grid-2">
@@ -931,7 +928,7 @@
     'd-buy': el => { sessionStorage.setItem(DIRECT, JSON.stringify({ pid: el.dataset.pid, qty: parseInt($('#d-qty').value) || 1 })); go('/checkout', { direct: 1 }); },
     'd-quote': el => go('/quote', { pid: el.dataset.pid, qty: Math.max(parseInt($('#d-qty').value) || 1, 10) }),
     tab: el => { $$('.tabs button').forEach(b => b.classList.toggle('active', b === el)); $$('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== el.dataset.t)); },
-    cq: el => { const c = cart(); const l = c.find(x => x.pid === el.dataset.pid); if (!l) return; const p = getProduct(l.pid); l.qty = Math.max(1, Math.min(l.qty + +el.dataset.d, p?.stock || 1)); saveCart(c); render(); },
+    cq: el => { const c = cart(); const l = c.find(x => x.pid === el.dataset.pid); if (!l) return; const p = getProduct(l.pid); l.qty = Math.max(1, Math.min(l.qty + +el.dataset.d, p?.review ? 999 : (p?.stock || 1))); saveCart(c); render(); },
     'cart-rm': el => { saveCart(cart().filter(x => x.pid !== el.dataset.pid)); render(); toast('상품을 삭제했습니다.'); },
     'cart-clear': () => { if (confirm('장바구니를 비우시겠습니까?')) { saveCart([]); render(); } },
     'qi-add': () => { quoteItems.push({ pid: '', qty: 1 }); $('#qi-list').innerHTML = quoteRows(); },
@@ -1072,7 +1069,7 @@
     'f-model': el => setQ({ model: el.value }),
     'f-stock': el => setQ({ instock: el.checked ? '1' : '' }),
     'f-sort': el => setQ({ sort: el.value }),
-    'cq-set': el => { const c = cart(); const l = c.find(x => x.pid === el.dataset.pid); const p = getProduct(el.dataset.pid); if (l) { l.qty = Math.max(1, Math.min(parseInt(el.value) || 1, p?.stock || 1)); saveCart(c); render(); } },
+    'cq-set': el => { const c = cart(); const l = c.find(x => x.pid === el.dataset.pid); const p = getProduct(el.dataset.pid); if (l) { l.qty = Math.max(1, Math.min(parseInt(el.value) || 1, p?.review ? 999 : (p?.stock || 1))); saveCart(c); render(); } },
     'qi-pid': el => { quoteItems[+el.dataset.i].pid = el.value; },
     'qi-qty': el => { quoteItems[+el.dataset.i].qty = Math.max(1, parseInt(el.value) || 1); },
     'same-addr': el => { const u = me(); const f = el.closest('form'); if (el.checked) { f.receiver.value = u.name; f.phone.value = u.phone; f.addr1.value = u.address || ''; } else { f.receiver.value = ''; f.phone.value = ''; f.addr1.value = ''; f.addr2.value = ''; } },

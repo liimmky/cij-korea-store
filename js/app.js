@@ -110,6 +110,7 @@
     return { ink: 'bottle', makeup: 'bottle', cartridge: 'cartridge', cleaning: 'jug', parts: 'gear', etc: 'box' }[p.category] || 'bottle';
   }
   function productSvg(p) {
+    if (p.sourceTitle) return `<div style="display:grid;place-items:center;align-content:center;gap:6px;width:100%;padding:12px;text-align:center"><img src="assets/rea-consumables-catalog.png" alt="REA JET 공식 소모품 종합 카탈로그" style="max-width:100%;max-height:130px;object-fit:contain" onerror="this.style.display='none'"><strong>REA JET</strong><span style="font-size:11px">제조사 제품군 참고 이미지 · 개별 품번 사진 아님</span></div>`;
     if (p.image && /^https:\/\//.test(p.image)) return `<img src="${esc(p.image)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span style="display:none;place-items:center;padding:16px">사진 확인 필요</span>`;
     if (p.review) return `<div style="display:grid;place-items:center;align-content:center;gap:8px;width:100%;min-height:100px;color:#52647b;text-align:center;padding:12px"><span style="font-size:20px;font-weight:700">${esc(p.tech)}</span><span style="font-size:11px">상품 사진 준비 중</span></div>`;
     const c = INK[p.color] || INK.black;
@@ -500,7 +501,7 @@
             <p class="small muted">임시 검토가 · 대량 구매 별도 견적</p>
           </div>
           <dl class="info-list">
-            <dt>검토 대상 장비</dt><dd>${compatRows.length ? compatRows.map(m => `<a href="#/products?mfr=${m.mfr}&model=${m.id}" style="color:var(--accent)">${esc(m.mfrName)} ${esc(m.name)}</a>`).join(', ') : '범용'}</dd>
+            ${p.sourceUrl ? `<dt>제조사 자료</dt><dd><a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener">공식 소모품 카탈로그</a></dd>` : ""}<dt>검토 대상 장비</dt><dd>${compatRows.length ? compatRows.map(m => `<a href="#/products?mfr=${m.mfr}&model=${m.id}" style="color:var(--accent)">${esc(m.mfrName)} ${esc(m.name)}</a>`).join(', ') : '범용'}</dd>
             <dt>배송</dt><dd>선입금 확인 후 매주 화요일 출고 · 공급가 50만원 이상 무료 / 미만 착불</dd>
             <dt>증빙</dt><dd>전자세금계산서 / 현금영수증 발행</dd>
           </dl>

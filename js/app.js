@@ -227,6 +227,7 @@
       case 'cart': return viewCart();
       case 'checkout': return viewCheckout(r.q);
       case 'complete': return viewComplete(b);
+      case 'payment': return viewPayment();
       case 'quote': return viewQuote(r.q);
       case 'login': return viewLogin(r.q);
       case 'signup': return viewSignup();
@@ -602,6 +603,7 @@
     const u = me() || {company:'',name:'',email:'',bizNo:'',phone:'',address:''}; const lines = checkoutLines(q);
     if (!lines.length) return `<div class="container section"><div class="empty"><strong>주문할 상품이 없습니다.</strong><a class="btn outline" href="#/products">상품 보러가기</a></div></div>`;
     const s = calc(lines);
+    if (q.payment === 'cancel') setTimeout(() => toast('결제가 취소되었습니다. 주문 내용을 확인한 뒤 다시 시도해 주세요.'), 0);
     return `<div class="page-head"><div class="container"><h1>주문서 작성</h1><div class="steps"><span>01 장바구니</span>›<span class="on">02 주문서 작성</span>›<span>03 주문 완료</span></div></div></div>
       <form class="container two-col" data-submit="checkout" data-direct="${q.direct ? 1 : ''}" novalidate>
         <div style="display:grid;gap:18px">
@@ -621,7 +623,7 @@
           </div></div>
           <div class="card"><div class="card-head"><h3>결제 수단</h3></div><div class="card-body">
             <div class="pay-opts">
-              <label class="pay-opt"><input type="radio" name="pay" value="card" checked><div><strong>신용카드 / 법인카드</strong><span>결제 연동 예정 · 현재 실제 결제 불가</span></div></label>
+              <label class="pay-opt"><input type="radio" name="pay" value="card" checked><div><strong>신용카드 (Stripe 테스트 결제)</strong><span>Stripe 결제창으로 이동합니다 · 테스트 모드라 실제로 청구되지 않습니다</span></div></label>
               <label class="pay-opt"><input type="radio" name="pay" value="bank"><div><strong>무통장입금 (계좌이체)</strong><span>선입금 확인 후 매주 화요일 출고</span></div></label>
               
             </div>
@@ -630,6 +632,39 @@
         </div>
         ${summaryBox(s, `<label class="check small" style="margin-top:16px"><input type="checkbox" name="agree" required> 주문 내용 확인 및 결제 진행에 동의합니다.</label><button class="btn lg block" style="margin-top:14px">${won(s.total)} 결제하기</button>`)}
       </form>`;
+  }
+
+  /* ---------------- Stripe 결제 결과 ----------------
+     Stripe 결제창 → 성공 시 /?stripe_session=cs_test_...#/payment/success 로 돌아옵니다.
+     결제 여부는 /api/checkout-status 로 Stripe에 직접 확인한 뒤 주문을 저장합니다. */
+  const PENDING = 'cijk_pending_order';
+  function viewPayment() {
+    pageTitle = '결제 확인';
+    return `<div class="auth-wrap wide"><div class="auth-card" style="text-align:center" id="pay-result">
+      <div class="spinner"></div><h1 style="font-size:20px">결제 결과를 확인하고 있습니다…</h1><p class="muted">잠시만 기다려 주세요. 창을 닫지 마세요.</p></div></div>`;
+  }
+  async function verifyPayment() {
+    const box = $('#pay-result'); if (!box) return;
+    const sid = new URLSearchParams(location.search).get('stripe_session') || '';
+    const fail = (msg) => { box.innerHTML = `<div style="width:64px;height:64px;border-radius:50%;background:#fdf1f2;display:grid;place-items:center;margin:0 auto 14px;color:var(--danger)">${ic('x', 30)}</div><h1 style="font-size:20px">${esc(msg)}</h1><p class="muted">결제가 되었는데 이 화면이 보이면 CIJ@CIJKOREA.COM으로 문의해 주세요.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:16px"><a class="btn" href="#/cart">장바구니로</a><a class="btn outline" href="#/">홈으로</a></div>`; };
+    const existing = orders().find(o => o.stripeSession === sid);
+    if (existing) { history.replaceState(null, '', location.pathname + '#/complete/' + existing.id); return render(); }
+    let r;
+    try { const res = await fetch('api/checkout-status?session_id=' + encodeURIComponent(sid), { cache: 'no-store' }); r = await res.json(); if (!res.ok) throw new Error(r.error); }
+    catch (e) { return fail(e.message || '결제 결과를 확인하지 못했습니다.'); }
+    if (!r.paid) return fail('결제가 완료되지 않았습니다.');
+    const pending = JSON.parse(localStorage.getItem(PENDING) || 'null');
+    const base = pending && pending.order.id === r.orderId ? pending.order : {
+      id: r.orderId || `CK${ymd()}-${String(Math.floor(Math.random() * 9000) + 1000)}`, userId: me()?.id || null, date: new Date().toISOString(),
+      items: r.items.map(it => ({ pid: '', name: it.name, partNo: '', price: Math.round(it.amount / it.qty), qty: it.qty })), sums: { subtotal: 0, discount: 0, net: 0, shipping: 0, vat: 0, total: r.amountTotal },
+      receipt: 'none', shipping: { receiver: '', phone: '', zip: '', addr1: '(Stripe 결제)', addr2: '' }, memo: ''
+    };
+    const order = { ...base, pay: 'card', status: '결제완료', stripeSession: sid, paidAmount: r.amountTotal, paidAt: new Date().toISOString() };
+    const os = orders(); os.push(order); LS.set(K.orders, os); restock(order, -1);
+    if (pending?.direct) sessionStorage.removeItem(DIRECT); else if (pending) saveCart([]);
+    localStorage.removeItem(PENDING);
+    history.replaceState(null, '', location.pathname + '#/complete/' + order.id);
+    toast('결제가 완료되었습니다.'); render();
   }
 
   function viewComplete(id) {
@@ -641,7 +676,7 @@
       <h1>주문이 완료되었습니다</h1><p class="muted">주문번호 <b class="mono" style="color:var(--navy-800)">${esc(o.id)}</b></p>
       <div style="text-align:left;margin:22px 0" class="card"><div class="card-body">
         <div class="sum-row"><span>주문 상품</span><span>${esc(o.items[0].name)}${o.items.length > 1 ? ` 외 ${o.items.length - 1}건` : ''}</span></div>
-        <div class="sum-row"><span>결제 수단</span><span>${payLabel(o.pay)}</span></div>
+        <div class="sum-row"><span>결제 수단</span><span>${o.stripeSession ? '신용카드 (Stripe 테스트)' : payLabel(o.pay)}</span></div>
         <div class="sum-row"><span>주문 상태</span><span>${statusBadge(o.status)}</span></div>
         <div class="sum-row total"><span>결제 금액</span><strong>${won(o.sums.total)}</strong></div>
         ${o.pay === 'bank' ? `<div class="notice" style="margin-top:12px">입금 계좌: (은행명·계좌번호 입력 필요) · 예금주 ㈜씨.아이.제이코리아<br>입금자명은 회사명으로 입력해 주세요. 3영업일 이내 미입금 시 주문이 취소됩니다.</div>` : ''}
@@ -917,6 +952,7 @@
       A.slide = el => { clearInterval(heroTimer); show(+el.dataset.i); heroTimer = setInterval(() => show((i + 1) % slides.length), 5500); };
     }
     if ($('#d-qty')) $('#d-qty').addEventListener('input', updateDetailTotal);
+    if ($('#pay-result')) verifyPayment();
   }
 
   /* ---------------- Actions (click) ---------------- */
@@ -1144,7 +1180,6 @@
       toast('회원가입이 완료되었습니다.'); location.hash = '#/';
     },
     checkout: f => {
-      toast('검토용 사이트입니다. 실제 주문 및 결제는 아직 지원하지 않습니다.'); return;
       const d = formData(f);
       if (!d.receiver.trim() || !d.phone.trim() || !d.addr1.trim()) { toast('배송지 정보를 모두 입력하세요.'); return; }
       if (!d.agree) { toast('주문 내용 확인에 동의해 주세요.'); return; }
@@ -1153,7 +1188,7 @@
       if (!lines.length) return;
       const u = me();
       const order = {
-        id: `CK${ymd()}-${String(Math.floor(Math.random() * 9000) + 1000)}`, userId: u.id, date: new Date().toISOString(),
+        id: `CK${ymd()}-${String(Math.floor(Math.random() * 9000) + 1000)}`, userId: u?.id || null, date: new Date().toISOString(),
         items: lines.map(({ pid, name, partNo, price, qty }) => ({ pid, name, partNo, price, qty })), sums: calc(lines),
         pay: d.pay, receipt: d.receipt, status: d.pay === 'bank' ? '입금대기' : '결제완료',
         shipping: { receiver: d.receiver.trim(), phone: d.phone.trim(), zip: '', addr1: d.addr1.trim(), addr2: d.addr2.trim() }, memo: d.memo === '요청사항 없음' ? '' : d.memo
@@ -1164,8 +1199,12 @@
         go('/complete/' + order.id);
       };
       if (d.pay === 'card') {
-        openModal({ title: '결제 진행', body: `<div style="text-align:center;padding:20px 0"><div class="spinner"></div><b>결제 승인 요청 중입니다…</b><p class="muted small">데모 환경으로 실제 결제는 이루어지지 않습니다.<br>실서비스에서는 PG사(토스페이먼츠, KG이니시스 등) 결제창이 표시됩니다.</p></div>` });
-        setTimeout(finish, 1400);
+        // Stripe 결제창으로 이동. 주문은 결제 확인 후(verifyPayment) 저장합니다.
+        localStorage.setItem(PENDING, JSON.stringify({ order, direct }));
+        const btn = f.querySelector('button.btn.lg'); const label = btn.innerHTML; btn.disabled = true; btn.textContent = '결제창 여는 중…';
+        fetch('api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: order.id, email: (d.email || '').trim(), items: order.items.map(i => ({ pid: i.pid, qty: i.qty })) }) })
+          .then(async res => { const j = await res.json().catch(() => ({})); if (!res.ok || !j.url) throw new Error((j.error || '결제창을 열지 못했습니다.') + (j.code ? ` (오류 코드: ${j.code})` : '')); location.href = j.url; })
+          .catch(e => { localStorage.removeItem(PENDING); btn.disabled = false; btn.innerHTML = label; toast(e.message.includes('fetch') ? '네트워크 오류로 결제창을 열지 못했습니다.' : e.message); });
       } else finish();
     },
     quote: f => {

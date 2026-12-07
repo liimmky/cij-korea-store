@@ -5,7 +5,7 @@
  *   RESEND_API_KEY      필수. Resend에서 발급한 API 키 (re_...)
  *   COMPLAINT_TO        필수. 문의를 받을 이메일 (쉼표로 여러 개 가능)
  *                       ※ 철자가 COMPLIAINT_TO 로 등록된 경우도 인식합니다.
- *   COMPLAINT_FROM      선택. 메일을 보내는(응답하는) 주소. 기본값: onboarding@resend.dev
+ *   COMPLAINT_FROM      선택. 메일을 보내는(응답하는) 주소. 기본값: no-reply@direct-inkjet.com
  *                       예: no-reply@회사도메인.com 또는 DIRECT INKJET <no-reply@회사도메인.com>
  *                       Resend에서 인증한 도메인 주소여야 고객에게 안내 메일을 보낼 수 있습니다.
  *
@@ -102,7 +102,8 @@ function classify(status, b) {
   if (status === 429) return 'rate_limited';
   return 'resend_error';
 }
-const FALLBACK_FROM = 'DIRECT INKJET <onboarding@resend.dev>';
+const DEFAULT_FROM = 'DIRECT INKJET <no-reply@direct-inkjet.com>'; // COMPLAINT_FROM이 비어 있을 때 (Resend 인증 도메인)
+const FALLBACK_FROM = 'DIRECT INKJET <onboarding@resend.dev>';      // 위 주소도 실패할 때
 const unquote = v => String(v ?? '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
 const addrOf = from => (from.match(/<([^>]+)>/)?.[1] || from).trim();
 
@@ -124,8 +125,9 @@ export default async function handler(req, res, fetchImpl = globalThis.fetch) {
   const env = process.env;
   const apiKey = unquote(env.RESEND_API_KEY);
   const to = unquote(env.COMPLAINT_TO || env.COMPLIAINT_TO).split(',').map(unquote).filter(Boolean);
-  const fromRaw = unquote(env.COMPLAINT_FROM);
-  const from = !fromRaw ? FALLBACK_FROM : fromRaw.includes('<') ? fromRaw : `DIRECT INKJET <${fromRaw}>`; // 받은편지함에 "DIRECT INKJET"로 표시
+  let fromRaw = unquote(env.COMPLAINT_FROM);
+  if (/@resend\.dev>?$/i.test(fromRaw)) fromRaw = ''; // Resend 테스트 주소는 고객에게 보낼 수 없으므로 인증 도메인 기본값 사용
+  const from = !fromRaw ? DEFAULT_FROM : fromRaw.includes('<') ? fromRaw : `DIRECT INKJET <${fromRaw}>`; // 받은편지함에 "DIRECT INKJET"로 표시
   if (!apiKey || !to.length) {
     console.error('RESEND_API_KEY / COMPLAINT_TO 환경 변수가 설정되지 않았습니다.');
     return res.status(500).json({ error: '메일 설정이 완료되지 않았습니다. CIJ@CIJKOREA.COM으로 연락해 주세요.', code: 'missing_env' });
@@ -164,7 +166,7 @@ export default async function handler(req, res, fetchImpl = globalThis.fetch) {
     if (usedFrom === FALLBACK_FROM && from !== FALLBACK_FROM) notifyCode = 'domain_not_verified';
     else {
       const { customer } = buildEmails(data, id, usedFrom, to);
-      if (fromRaw) customer.reply_to = addrOf(from); // 고객이 답장하면 COMPLAINT_FROM 주소로
+      customer.reply_to = addrOf(from); // 고객이 답장하면 COMPLAINT_FROM 주소로
       try { await send(apiKey, customer, fetchImpl); notified = true; }
       catch (e) { console.error('고객 안내 메일 발송 실패:', e.message); notifyCode = e.code; }
     }

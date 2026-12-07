@@ -43,7 +43,7 @@ API 키는 서버(Vercel)에만 두고, 브라우저 코드에는 넣지 않습�
 |---|---|---|
 | `RESEND_API_KEY` | ✅ | Resend API 키 (`re_...`) |
 | `COMPLAINT_TO` | ✅ | 문의를 받을 이메일. 쉼표로 여러 개 입력 가능. `COMPLIAINT_TO` 철자도 인식합니다 |
-| `COMPLAINT_FROM` | | 메일을 보내는(응답하는) 주소. 예: `no-reply@회사도메인.com`. 보낸 사람 이름은 "DIRECT INKJET"으로 표시됩니다. 비워두면 `onboarding@resend.dev`를 사용합니다 |
+| `COMPLAINT_FROM` | | 메일을 보내는(응답하는) 주소. 예: `no-reply@회사도메인.com`. 보낸 사람 이름은 "DIRECT INKJET"으로 표시됩니다. 비워두면 `no-reply@direct-inkjet.com`을 사용합니다 |
 
 로컬에서 `python3 -m http.server`로 열면 `/api/inquiry`가 없어서 문의 접수 시 오류 안내가 나옵니다. 메일 발송은 Vercel에 배포한 주소에서 테스트하세요.
 

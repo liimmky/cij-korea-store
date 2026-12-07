@@ -148,13 +148,13 @@ export default async function handler(req, res, fetchImpl = globalThis.fetch) {
     await send(apiKey, buildEmails(data, id, usedFrom, to).admin, fetchImpl);
   } catch (e) {
     console.error('담당자 메일 발송 실패:', e.message);
-    let final = e;
+    let final = e; const attempts = [e.code];
     if (['domain_not_verified', 'invalid_from'].includes(e.code) && usedFrom !== FALLBACK_FROM) {
       usedFrom = FALLBACK_FROM;
       try { await send(apiKey, buildEmails(data, id, usedFrom, to).admin, fetchImpl); final = null; console.warn(`COMPLAINT_FROM(${addrOf(from)})을 쓸 수 없어 ${addrOf(FALLBACK_FROM)}로 보냈습니다. Resend에서 도메인을 인증하세요.`); }
-      catch (e2) { console.error('기본 주소로 재시도 실패:', e2.message); final = e2; }
+      catch (e2) { console.error('기본 주소로 재시도 실패:', e2.message); final = e2; attempts.push(e2.code); }
     }
-    if (final) return res.status(502).json({ error: '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 CIJ@CIJKOREA.COM으로 연락해 주세요.', code: final.code || 'resend_error' });
+    if (final) return res.status(502).json({ error: '문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 CIJ@CIJKOREA.COM으로 연락해 주세요.', code: final.code || 'resend_error', attempts, fromDomain: addrOf(from).split('@')[1] || '' });
   }
 
   // 2) 고객 안내 메일. 담당자 메일은 이미 발송됨 → 실패해도 접수는 성공으로 처리

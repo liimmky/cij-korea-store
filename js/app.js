@@ -110,9 +110,15 @@
     return { ink: 'bottle', makeup: 'bottle', cartridge: 'cartridge', cleaning: 'jug', parts: 'gear', etc: 'box' }[p.category] || 'bottle';
   }
   function productSvg(p) {
-    if (p.sourceTitle) return `<div style="display:grid;place-items:center;align-content:center;gap:6px;width:100%;padding:12px;text-align:center"><img src="assets/rea-consumables-catalog.png" alt="REA JET 공식 소모품 종합 카탈로그" style="max-width:100%;max-height:130px;object-fit:contain" onerror="this.style.display='none'"><strong>REA JET</strong><span style="font-size:11px">제조사 제품군 참고 이미지 · 개별 품번 사진 아님</span></div>`;
-    if (p.image && /^https:\/\//.test(p.image)) return `<img src="${esc(p.image)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span style="display:none;place-items:center;padding:16px">사진 확인 필요</span>`;
-    if (p.review) return `<div style="display:grid;place-items:center;align-content:center;gap:8px;width:100%;min-height:100px;color:#52647b;text-align:center;padding:12px"><span style="font-size:20px;font-weight:700">${esc(p.tech)}</span><span style="font-size:11px">상품 사진 준비 중</span></div>`;
+    if (p.image && /^(https:\/\/|assets\/)/.test(p.image)) return `<div style="width:100%;height:100%;display:grid;place-items:center"><img src="${esc(p.image)}" alt="${esc(p.name)}" style="max-width:100%;max-height:170px;object-fit:contain" onerror="this.style.display='none'"><small>${p.imageKind === 'original' ? '제품 사진' : '제품군 참고 이미지'}</small></div>`;
+    if (p.review) {
+      const brand = p.name.startsWith('DIRECT-JET') ? 'DIRECT-JET' : p.name.startsWith('REA JET') ? 'REA JET' : p.name.startsWith('ROTTWEIL') ? 'ROTTWEIL' : p.name.startsWith('REINER') ? 'REINER' : p.name.startsWith('UBS') ? 'UBS' : 'CIJ KOREA';
+      const cartridge = p.category === 'cartridge';
+      const liquid = ['ink','makeup','cleaning'].includes(p.category);
+      const color = p.color === 'white' ? '#e4e7eb' : p.color === 'red' ? '#b91c1c' : p.color === 'blue' ? '#1d4ed8' : '#252b34';
+      const art = cartridge ? '<path d="M56 30H131L146 12H169V112L151 130H56Z" fill="#252b34" stroke="#111827" stroke-width="2"/><path d="M146 12H169V40H146Z" fill="#414b59"/><rect x="44" y="94" width="18" height="34" rx="3" fill="#c59a54"/><rect x="67" y="48" width="83" height="64" rx="5" fill="white"/>' : liquid ? '<rect x="86" y="13" width="48" height="22" rx="4" fill="#374151"/><path d="M69 38Q69 31 86 31H134Q151 31 151 38L169 57V133H51V57Z" fill="#e5e7eb" stroke="#aab4c1" stroke-width="2"/><rect x="65" y="65" width="90" height="54" rx="4" fill="white"/>' : '<rect x="62" y="39" width="96" height="85" rx="10" fill="#e5e7eb" stroke="#94a3b8" stroke-width="2"/><path d="M80 65H140M80 80H140M80 95H122" stroke="#64748b" stroke-width="4"/>';
+      return `<div style="width:100%;text-align:center;padding:8px"><svg viewBox="0 0 220 155" style="width:100%;max-height:145px" role="img" aria-label="상품 형태 참고 일러스트"><ellipse cx="110" cy="139" rx="70" ry="6" fill="#dbe2ea"/>${art}${cartridge || liquid ? `<text x="110" y="${cartridge?68:83}" text-anchor="middle" font-size="10" font-weight="bold" fill="#b91c1c">${esc(brand)}</text><rect x="85" y="${cartridge?82:94}" width="50" height="9" rx="2" fill="${color}"/>` : ''}</svg><div style="font-size:11px;color:#64748b">형태 참고 일러스트 · 실제 사진 아님</div></div>`;
+    }
     const c = INK[p.color] || INK.black;
     const stroke = p.color === 'white' ? ' stroke="#b8c2d0" stroke-width="1.5"' : '';
     const part = esc(String(p.partNo || '').slice(0, 12));

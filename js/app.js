@@ -299,7 +299,7 @@
         <div><h5>고객센터</h5><div class="cs">031-378-3045</div><div>평일 09:00 – 18:00 (점심 12:00 – 13:00)</div><div>토·일·공휴일 휴무</div></div>
       </div>
       <div class="footer-bottom"><a href="https://www.cijkorea.com/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">CIJ KOREA 공식 홈페이지</a><br>
-        상호: ㈜씨.아이.제이코리아 (CIJ KOREA) &nbsp;|&nbsp; 대표: 임진홍 &nbsp;|&nbsp; 사업자등록번호: 확인 예정 &nbsp;|&nbsp; 통신판매업 정보: 확인 예정<br>
+        상호: ㈜씨.아이.제이코리아 (CIJ KOREA) &nbsp;|&nbsp; 대표: 임진홍 &nbsp;|&nbsp; 사업자등록번호: 135-81-36517 &nbsp;|&nbsp; 통신판매업 정보: 확인 예정<br>
         주소: (18100) 경기도 오산시 서랑로 36 (서랑동) &nbsp;|&nbsp; 이메일: CIJ@CIJKOREA.COM &nbsp;|&nbsp; 팩스: 031-378-3046<br>
         <span style="color:#6c7d97">© 2026 CIJ KOREA. All rights reserved. · 제품군 및 가격은 검토용이며 실제 호환성은 담당자 확인이 필요합니다.</span>
       </div>

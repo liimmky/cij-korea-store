@@ -643,7 +643,7 @@
           <div class="card"><div class="card-head"><h3>결제 수단</h3></div><div class="card-body">
             <div class="pay-opts">
               <label class="pay-opt"><input type="radio" name="pay" value="card" checked><div><strong>신용카드 (Stripe 테스트 결제)</strong><span>Stripe 결제창으로 이동합니다 · 테스트 모드라 실제로 청구되지 않습니다</span></div></label>
-              <label class="pay-opt"><input type="radio" name="pay" value="bank"><div><strong>무통장입금 (계좌이체)</strong><span>선입금 확인 후 매주 화요일 출고</span></div></label>
+              <label class="pay-opt"><input type="radio" name="pay" value="bank"><div><strong>무통장입금 (계좌이체) · 준비 중</strong><span>선입금 확인 후 매주 화요일 출고 · 현재는 신용카드(테스트)만 가능합니다</span></div></label>
               
             </div>
             <div class="field" style="margin:16px 0 0"><label>증빙 서류</label><select class="input" name="receipt"><option value="tax">전자세금계산서 (사업자)</option><option value="cash">현금영수증</option><option value="none">발행 안 함</option></select></div>
@@ -1199,8 +1199,10 @@
       toast('회원가입이 완료되었습니다.'); location.hash = '#/';
     },
     checkout: f => {
-      toast('현재 실제 주문 및 결제는 준비 중입니다.'); return;
       const d = formData(f);
+      // 무통장입금은 주문이 브라우저에만 저장되고 입금 계좌도 자리표시 값이라 아직 막아 둡니다.
+      // 신용카드는 Stripe 테스트 모드(sk_test_ 키만 허용)라 실제 청구 없이 결제 흐름을 확인할 수 있습니다.
+      if (d.pay !== 'card') { toast('무통장입금 주문은 준비 중입니다. 신용카드(Stripe 테스트 결제)를 선택해 주세요.'); return; }
       if (!d.receiver.trim() || !d.phone.trim() || !d.addr1.trim()) { toast('배송지 정보를 모두 입력하세요.'); return; }
       if (!d.agree) { toast('주문 내용 확인에 동의해 주세요.'); return; }
       const direct = !!f.dataset.direct;
